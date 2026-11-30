@@ -1,0 +1,62 @@
+{
+  "name": "vanjar",
+  "version": "0.7.0",
+  "description": "VANJAR — Universal AI Browser Automation Engine powered by Playwright and the Model Context Protocol",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "vanjar": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "extension/dist",
+    "docs",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Sivanesanbalu/vanjar.git"
+  },
+  "homepage": "https://github.com/Sivanesanbalu/vanjar#readme",
+  "bugs": {
+    "url": "https://github.com/Sivanesanbalu/vanjar/issues"
+  },
+  "scripts": {
+    "build": "tsc",
+    "build:extension": "node extension/build.mjs",
+    "package:release": "npm run build && npm run build:extension",
+    "prepublishOnly": "npm run typecheck && npm run package:release && npm test",
+    "dev": "tsx src/index.ts",
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "playwright",
+    "browser-automation",
+    "ai-agent",
+    "chromium"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "playwright": "^1.65.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

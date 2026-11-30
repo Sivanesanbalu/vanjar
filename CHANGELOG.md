@@ -1,0 +1,37 @@
+# Changelog
+
+## [0.7.0] — Phase 7: Beta Hardening, Onboarding & Developer Experience
+- Added `src/cli/mcpInstaller.ts` and `vanjar setup --client <antigravity|claude|cursor>` with automatic timestamped config backups.
+- Added `vanjar demo` (self-contained local Chromium + SQLite `Observe → Plan → Act → Verify` smoke test), `vanjar logs`, and `vanjar doctor --json`.
+- Added rotating 5 MB file logger at `~/.vanjar/logs/vanjar.log` (`0600`) with automatic secret redaction.
+- Added [TOOLS_REFERENCE.md](docs/TOOLS_REFERENCE.md), [COMPATIBILITY_MATRIX.md](docs/COMPATIBILITY_MATRIX.md), [DEMO_WORKFLOW.md](docs/DEMO_WORKFLOW.md), [BETA_FEEDBACK.md](docs/BETA_FEEDBACK.md), and `.github/ISSUE_TEMPLATE/bug_report.md`.
+- Synchronized `0.7.0` release packaging (`release/vanjar-extension-v0.7.0.zip`).
+
+## [0.6.0] — Phase 6: Native Chrome Integration
+- Added **BrowserExecutionRouter** with `PlaywrightBrowserProvider` (`isolated_playwright`) and `NativeChromeBrowserProvider` (`native_chrome`).
+- Added `NativeChromeManager` with safe tab registry, explicit per-tab consent (`observe_only`, `interactive`, `restricted`), TTL expiry, navigation/closure detection, and manual takeover.
+- Added 7 `native_chrome_*` MCP tools (`39` tools total): `native_chrome_tabs`, `native_chrome_select_tab`, `native_chrome_permissions`, `native_chrome_observe`, `native_chrome_action`, `native_chrome_verify`, `native_chrome_deselect`.
+- Upgraded Chrome Extension MV3 (`0.6.0`) with `optional_host_permissions`, `domExecutor.ts`, tab sync service worker, browser mode selector, and explicit Native Chrome consent/takeover UI.
+- Added `docs/NATIVE_CHROME.md` and `docs/NATIVE_CHROME_SECURITY.md`.
+
+## [0.5.0] — Phase 5: Productization, Persistence & Release Foundation
+- Added durable SQLite persistence (`node:sqlite`, WAL mode) at `~/.vanjar/data/vanjar.db` with repository abstractions (`TaskRepository`, `TaskMemoryRepository`, `HistoryRepository`, `ApprovalRepository`, `SessionRepository`).
+- Added transactional schema migrations (`v1`, `v2`) with pre-migration backups and `PRAGMA integrity_check`.
+- Added safe process restart recovery (reconciles interrupted tasks, invalidates pending approvals, marks prior sessions `unavailable`, records `restart_events`).
+- Added `vanjar` CLI (`setup`, `doctor`, `version`, `start`, `stop`, `status`, `export`, `backup`, `restore`).
+- Upgraded bridge & Chrome Extension with version, DB status, storage stats, restart alerts, unavailable session view, reconnect, and pairing revocation.
+- Added distributable extension ZIP packaging (`release/vanjar-extension-v0.5.0.zip`).
+- Hardened security: `acceptDownloads: false` and `bridge-state.json` rotation on pairing revoke.
+- Added `QUICKSTART.md`, `MCP_CLIENTS.md`, `TROUBLESHOOTING.md`, `SECURITY_REVIEW.md`, `PRODUCT_READINESS.md`, `RELEASE.md`.
+
+## [0.4.0] — Phase 4: Chrome Extension & Human Control Center
+- Added `VanjarBridgeServer` (`127.0.0.1` HTTP + SSE) and Manifest V3 Chrome Extension Side Panel.
+
+## [0.3.0] — Phase 3: Autonomous Task Engine
+- Added `Observe → Plan → Act → Verify → Memory` framework, single-use proposal-bound approvals, execution bounds, and 9 new MCP tools (32 total).
+
+## [0.2.0] — Phase 2: Intelligence & Session Engine
+- Rebranded to VANJAR; added isolated multi-session management, DOM observation, indexed actions, task tracking, and bounded retry.
+
+## [0.1.0] — Phase 1: Browser MCP Core
+- Initial Playwright Chromium MCP server with 13 tools, SSRF/URL policy, redaction, and untrusted content framing.

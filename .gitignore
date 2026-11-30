@@ -1,0 +1,15 @@
+node_modules/
+dist/
+extension/dist/
+release/
+*.tgz
+*.db
+*.db-*
+*.log
+.vanjar/
+.vanjar-profiles/
+.webpilot-profile/
+.env
+.env.*
+!.env.example
+coverage/
