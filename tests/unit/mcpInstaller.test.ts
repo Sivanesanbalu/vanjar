@@ -219,4 +219,30 @@ describe('Universal MCP Client Config Installer', () => {
     const matrix = getCompatibilityMatrix();
     expect(matrix.map((m) => m.client)).toEqual([...CANONICAL_MCP_CLIENTS]);
   });
+
+  it('is idempotent on repeated setup runs and handles spaces in paths for JSON and TOML', async () => {
+    const baseDir = await fs.mkdtemp(path.join(os.tmpdir(), 'vanjar spaces dir-'));
+    tempDirs.push(baseDir);
+
+    const spacedEntry = path.join(baseDir, 'my app', 'dist', 'index.js');
+    const jsonCfg = path.join(baseDir, 'Application Support', 'mcp_config.json');
+    const tomlCfg = path.join(baseDir, 'Codex Config', 'config.toml');
+
+    // Run twice on JSON
+    await installMcpClientConfig({ client: 'claude-desktop', entrypointPath: spacedEntry, configPath: jsonCfg });
+    await installMcpClientConfig({ client: 'claude-desktop', entrypointPath: spacedEntry, configPath: jsonCfg });
+    const parsedJson = JSON.parse(await fs.readFile(jsonCfg, 'utf8')) as {
+      mcpServers: Record<string, { args: string[] }>;
+    };
+    expect(Object.keys(parsedJson.mcpServers)).toEqual(['vanjar']);
+    expect(parsedJson.mcpServers.vanjar?.args).toEqual([spacedEntry]);
+
+    // Run twice on Codex TOML
+    await installMcpClientConfig({ client: 'codex', entrypointPath: spacedEntry, configPath: tomlCfg });
+    await installMcpClientConfig({ client: 'codex', entrypointPath: spacedEntry, configPath: tomlCfg });
+    const rawToml = await fs.readFile(tomlCfg, 'utf8');
+    expect(rawToml.match(/\[mcp_servers\.vanjar\]/g)?.length).toBe(1);
+    expect(rawToml.match(/\[mcp_servers\.vanjar\.env\]/g)?.length).toBe(1);
+    expect(rawToml).toContain(spacedEntry);
+  });
 });

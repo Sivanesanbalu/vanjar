@@ -13,7 +13,7 @@
 
 ## Universal MCP Compatibility Overview
 
-VANJAR (`v0.8.0`) exposes **39 MCP tools** over both **STDIO** (for local AI clients) and **Streamable HTTP** (for authenticated remote-compatible MCP connections). Any MCP-compatible AI agent gets the exact same browser automation, session isolation, task memory, verification, and human-in-the-loop safety controls.
+VANJAR (`v0.8.1`) exposes **39 MCP tools** over both **STDIO** (for local AI clients) and **Streamable HTTP** (for authenticated remote-compatible MCP connections). Any MCP-compatible AI agent gets the exact same browser automation, session isolation, task memory, verification, and human-in-the-loop safety controls.
 
 ```text
 AI Clients (Antigravity / Claude Desktop / Claude Code / Codex / Cursor / ChatGPT* / Generic MCP)
@@ -43,6 +43,22 @@ VANJAR Local Engine (Node.js + TypeScript)
 ---
 
 ## Installation
+
+### Option 1: Install from npm (Recommended)
+
+```bash
+npm install -g @sivanesan90007/vanjar
+npx playwright install chromium
+vanjar --help
+```
+
+Or run directly with `npx`:
+
+```bash
+npx -y @sivanesan90007/vanjar doctor
+```
+
+### Option 2: Install from Source
 
 ```bash
 git clone https://github.com/Sivanesanbalu/vanjar.git

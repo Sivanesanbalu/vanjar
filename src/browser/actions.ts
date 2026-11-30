@@ -538,7 +538,16 @@ export class BrowserActions {
       allowRetry: false,
       fn: async (session) => {
         const page = await this.sessionManager.getActivePage(session);
-        const { locator, description } = resolveLocator(page, params);
+        // Do not pass `params.text` (the text to type) into `resolveLocator`,
+        // otherwise `resolveLocator` treats it as a `getByText` target locator.
+        const { locator, description } = resolveLocator(page, {
+          selector: params.selector,
+          role: params.role,
+          name: params.name,
+          label: params.label,
+          placeholder: params.placeholder,
+          exact: params.exact,
+        });
         const timeout = this.clampTimeout(params.timeoutMs);
 
         await locator.waitFor({ state: 'visible', timeout });

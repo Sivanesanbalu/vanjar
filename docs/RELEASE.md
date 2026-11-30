@@ -1,7 +1,7 @@
-# VANJAR Release Process (`v0.5.0`)
+# VANJAR Release Process
 
 ## Pre-Release Checklist
-1. Synchronize version in `package.json`, `src/server.ts` (`VANJAR_VERSION`), `extension/manifest.json`, and `CHANGELOG.md`.
+1. Synchronize version in `package.json` (`@sivanesan90007/vanjar`), `package-lock.json`, `src/server.ts` (`VANJAR_VERSION`), `extension/manifest.json`, `README.md`, and `CHANGELOG.md`.
 2. Run full verification:
    ```bash
    npm run typecheck
@@ -10,9 +10,15 @@
    npm test
    node dist/index.js doctor --no-browser-launch
    ```
-3. Verify release artifact exists at `release/vanjar-extension-v0.5.0.zip`.
+3. Build release artifacts:
+   ```bash
+   npm pack --pack-destination release/
+   ```
+   Verify `release/sivanesan90007-vanjar-<version>.tgz` (or `npm pack` tarball) and `release/vanjar-extension-v<version>.zip` exist.
 
-## Tagging Guidance
+## Publishing
 ```bash
-git tag -a v0.5.0 -m "VANJAR v0.5.0 — Local-First Persistence, CLI & Release Foundation"
+git tag -a v<version> -m "VANJAR v<version>"
+git push origin main && git push origin v<version>
+npm publish --access public
 ```

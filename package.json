@@ -1,11 +1,14 @@
 {
-  "name": "vanjar",
-  "version": "0.8.0",
+  "name": "@sivanesan90007/vanjar",
+  "version": "0.8.1",
   "description": "VANJAR — Universal AI Browser Automation Engine powered by Playwright and the Model Context Protocol",
   "type": "module",
   "main": "dist/index.js",
   "bin": {
     "vanjar": "dist/index.js"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "files": [
     "dist",

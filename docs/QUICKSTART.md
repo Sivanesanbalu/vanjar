@@ -7,9 +7,19 @@ Get **VANJAR Local** running in under 5 minutes.
 - **npm**
 - **Google Chrome** (optional, for the Side Panel Control Center extension)
 
-## 1. Install & Build
+## 1. Install
+### From npm (Recommended)
 ```bash
-cd /Users/sivanesanbalu/.gemini/antigravity/scratch/webpilot-mcp
+npm install -g @sivanesan90007/vanjar
+npx playwright install chromium
+vanjar setup
+vanjar doctor
+```
+
+### From Source
+```bash
+git clone https://github.com/Sivanesanbalu/vanjar.git
+cd vanjar
 npm install
 npx playwright install chromium
 npm run build

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.1] — Bug Fixes, Scoped npm Packaging & QA Hardening
+- Fixed `browser_type` selector resolution bug in `src/browser/actions.ts` where `params.text` was passed to `resolveLocator()`, causing `getByText` to shadow `selector` targets.
+- Fixed Streamable HTTP `413 Payload Too Large` socket teardown in `src/transport/httpServer.ts` so oversized requests receive a clean `413` JSON response.
+- Updated npm package name to `@sivanesan90007/vanjar` (`publishConfig.access = "public"`) while keeping the `vanjar` CLI executable.
+- Added comprehensive QA suites (`tests/integration/browserTypeAndFill.test.ts`, `tests/integration/all39ToolsMcp.test.ts`, `tests/unit/securityAudit.test.ts`) and expanded `tests/unit/mcpInstaller.test.ts` (73 tests across 25 files).
+- Added [docs/INSTALLATION.md](docs/INSTALLATION.md) (including unscoped `vanjar@0.7.0` `EEXIST` upgrade steps) and [docs/BETA_CHECKLIST.md](docs/BETA_CHECKLIST.md).
+
 ## [0.8.0] — Universal AI Agent & MCP Client Compatibility
 - Added **Streamable HTTP MCP transport** (`vanjar mcp --transport http`) with mandatory 256-bit Bearer authentication (`~/.vanjar/http-auth.json`), constant-time token verification, Host/Origin DNS-rebinding protection, 1 MB body cap (`413`), and `/health` endpoint.
 - Expanded `vanjar setup --client <name>` to support `antigravity`, `claude-desktop` (`claude`), `claude-code`, `codex` (TOML merge), `cursor`, `chatgpt` (HTTP template), and `generic` (STDIO + HTTP template) with timestamped `.bak-*` backups and validation.
