@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0] — Universal AI Agent & MCP Client Compatibility
+- Added **Streamable HTTP MCP transport** (`vanjar mcp --transport http`) with mandatory 256-bit Bearer authentication (`~/.vanjar/http-auth.json`), constant-time token verification, Host/Origin DNS-rebinding protection, 1 MB body cap (`413`), and `/health` endpoint.
+- Expanded `vanjar setup --client <name>` to support `antigravity`, `claude-desktop` (`claude`), `claude-code`, `codex` (TOML merge), `cursor`, `chatgpt` (HTTP template), and `generic` (STDIO + HTTP template) with timestamped `.bak-*` backups and validation.
+- Added `vanjar --help`, `vanjar setup --help`, `vanjar clients`, and `vanjar compatibility`, plus HTTP transport diagnostics in `vanjar doctor`.
+- Added official VANJAR branding logo and `16x16`, `32x32`, `48x48`, and `128x128` PNG icons for docs and the Chrome Extension.
+- Added dedicated client & security documentation (`docs/CLIENT-COMPATIBILITY.md`, `docs/CLAUDE.md`, `docs/CHATGPT.md`, `docs/CODEX.md`, `docs/CURSOR.md`, `docs/ANTIGRAVITY.md`, `docs/SECURITY.md`).
+
 ## [0.7.0] — Phase 7: Beta Hardening, Onboarding & Developer Experience
 - Added `src/cli/mcpInstaller.ts` and `vanjar setup --client <antigravity|claude|cursor>` with automatic timestamped config backups.
 - Added `vanjar demo` (self-contained local Chromium + SQLite `Observe → Plan → Act → Verify` smoke test), `vanjar logs`, and `vanjar doctor --json`.

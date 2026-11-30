@@ -27,10 +27,11 @@ import { TaskManager } from './tasks/taskManager.js';
 import { registerBrowserTools } from './tools/registerTools.js';
 import { Logger } from './utils/logger.js';
 
-export const VANJAR_VERSION = '0.7.0';
+export const VANJAR_VERSION = '0.8.0';
 
 export interface VanjarServerContext {
   server: McpServer;
+  createProtocolServer: () => McpServer;
   paths: VanjarPaths;
   db: VanjarDatabase | null;
   dataManager: VanjarDataManager | null;
@@ -144,22 +145,28 @@ export function createVanjarServer(config: AppConfig): VanjarServerContext {
     });
   });
 
-  const server = new McpServer({
-    name: 'vanjar',
-    version: VANJAR_VERSION,
-  });
+  const createProtocolServer = (): McpServer => {
+    const protocolServer = new McpServer({
+      name: 'vanjar',
+      version: VANJAR_VERSION,
+    });
 
-  registerBrowserTools({
-    server,
-    actions,
-    sessionManager,
-    taskManager,
-    history,
-    approvalManager,
-    nativeManager,
-    router,
-    logger,
-  });
+    registerBrowserTools({
+      server: protocolServer,
+      actions,
+      sessionManager,
+      taskManager,
+      history,
+      approvalManager,
+      nativeManager,
+      router,
+      logger,
+    });
+
+    return protocolServer;
+  };
+
+  const server = createProtocolServer();
 
   const bridge = config.VANJAR_BRIDGE_ENABLED
     ? new VanjarBridgeServer(
@@ -206,6 +213,7 @@ export function createVanjarServer(config: AppConfig): VanjarServerContext {
 
   return {
     server,
+    createProtocolServer,
     paths,
     db,
     dataManager,

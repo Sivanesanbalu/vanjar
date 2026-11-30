@@ -85,6 +85,15 @@ const EnvSchema = z.object({
     .string()
     .optional()
     .transform((v) => (v && v.trim().length > 0 ? v.trim() : undefined)),
+  // Universal MCP Streamable HTTP Transport
+  VANJAR_MCP_TRANSPORT: z.enum(['stdio', 'http']).default('stdio'),
+  VANJAR_HTTP_HOST: z.string().min(1).default('127.0.0.1'),
+  VANJAR_HTTP_PORT: z.coerce.number().int().min(0).max(65535).default(47822),
+  VANJAR_HTTP_TOKEN: z
+    .string()
+    .optional()
+    .transform((v) => (v && v.trim().length > 0 ? v.trim() : undefined)),
+  VANJAR_HTTP_ALLOWED_ORIGINS: csvListFromEnv,
 });
 
 export type AppConfig = z.infer<typeof EnvSchema>;

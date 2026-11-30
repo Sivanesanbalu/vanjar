@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { runCli } from '../../src/cli/commands.js';
 
-describe('Phase 5 CLI (setup, doctor, version, status, backup, export)', () => {
+describe('VANJAR CLI (setup, help, clients, compatibility, doctor, status, backup, export)', () => {
   const tempDirs: string[] = [];
 
   afterEach(async () => {
@@ -13,7 +13,7 @@ describe('Phase 5 CLI (setup, doctor, version, status, backup, export)', () => {
     }
   });
 
-  it('runs version, setup, doctor, status, backup, and export in isolated VANJAR_HOME_DIR', async () => {
+  it('runs version, help, clients, compatibility, setup, doctor, status, backup, and export in isolated VANJAR_HOME_DIR', async () => {
     const homeDir = await fs.mkdtemp(path.join(os.tmpdir(), 'vanjar-cli-'));
     tempDirs.push(homeDir);
 
@@ -23,8 +23,15 @@ describe('Phase 5 CLI (setup, doctor, version, status, backup, export)', () => {
     process.env.VANJAR_BRIDGE_PORT = '0';
 
     try {
+      expect(await runCli(['--help'])).toBe(0);
+      expect(await runCli(['setup', '--help'])).toBe(0);
+      expect(await runCli(['clients', '--json'])).toBe(0);
+      expect(await runCli(['compatibility', '--json'])).toBe(0);
       expect(await runCli(['version'])).toBe(0);
       expect(await runCli(['setup'])).toBe(0);
+      expect(await runCli(['setup', '--client', 'chatgpt'])).toBe(0);
+      expect(await runCli(['setup', '--client', 'generic'])).toBe(0);
+      expect(await runCli(['setup', '--client', 'invalid-client'])).toBe(1);
       expect(await runCli(['doctor', '--no-browser-launch'])).toBe(0);
       expect(await runCli(['status'])).toBe(0);
 

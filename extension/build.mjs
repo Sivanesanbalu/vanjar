@@ -102,11 +102,14 @@ async function main() {
     path.join(distDir, 'styles/theme.css')
   );
 
-  for (const size of [16, 48, 128]) {
-    await fs.writeFile(
-      path.join(distDir, 'assets', `icon${size}.png`),
-      createPngIcon(size, 17, 24, 39)
-    );
+  for (const size of [16, 32, 48, 128]) {
+    const srcIcon = path.join(extRoot, 'assets', `icon${size}.png`);
+    const destIcon = path.join(distDir, 'assets', `icon${size}.png`);
+    try {
+      await fs.copyFile(srcIcon, destIcon);
+    } catch {
+      await fs.writeFile(destIcon, createPngIcon(size, 17, 24, 39));
+    }
   }
 
   const manifest = JSON.parse(

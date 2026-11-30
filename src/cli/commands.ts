@@ -8,7 +8,14 @@ import { generateBridgeToken, generatePairingCode } from '../bridge/security.js'
 import { type AppConfig, loadConfig } from '../config/env.js';
 import { ensureVanjarDirectories, resolveVanjarPaths } from '../config/paths.js';
 import { createVanjarServer, VANJAR_VERSION } from '../server.js';
-import { installMcpClientConfig, type SupportedMcpClient } from './mcpInstaller.js';
+import {
+  CANONICAL_MCP_CLIENTS,
+  detectMcpClients,
+  getCompatibilityMatrix,
+  installMcpClientConfig,
+  normalizeMcpClient,
+  type SupportedMcpClient,
+} from './mcpInstaller.js';
 import { VanjarDatabase } from '../storage/database.js';
 import { VanjarDataManager } from '../storage/dataManager.js';
 import { LATEST_SCHEMA_VERSION } from '../storage/migrations.js';
@@ -131,6 +138,21 @@ export async function runDoctor(
       : 'Localhost/private-IP SSRF protection active',
   });
 
+  // 8. MCP Transport configuration
+  const httpAuthFile = path.join(paths.homeDir, 'http-auth.json');
+  const hasHttpToken = Boolean(config.VANJAR_HTTP_TOKEN) || fs.existsSync(httpAuthFile);
+  const nonLoopbackHttp =
+    config.VANJAR_MCP_TRANSPORT === 'http' &&
+    !['127.0.0.1', 'localhost', '::1'].includes(config.VANJAR_HTTP_HOST);
+  checks.push({
+    name: 'mcp_transport',
+    ok: !(nonLoopbackHttp && !config.VANJAR_HTTP_TOKEN),
+    detail:
+      config.VANJAR_MCP_TRANSPORT === 'http'
+        ? `Streamable HTTP (${config.VANJAR_HTTP_HOST}:${config.VANJAR_HTTP_PORT}/mcp, auth=${hasHttpToken ? 'configured' : 'auto-on-start'})`
+        : 'STDIO (default local MCP transport; Streamable HTTP available via --transport http)',
+  });
+
   return {
     ok: checks.every((c) => c.ok),
     checks,
@@ -151,6 +173,13 @@ export async function runCli(
   const repoRoot = options?.repoRoot ?? path.resolve(import.meta.dirname, '..', '..');
 
   switch (cmd) {
+    case '--help':
+    case '-h':
+    case 'help': {
+      printMainHelp();
+      return 0;
+    }
+
     case 'version':
     case '--version':
     case '-v': {
@@ -183,6 +212,11 @@ export async function runCli(
     }
 
     case 'setup': {
+      if (args.includes('--help') || args.includes('-h')) {
+        printSetupHelp();
+        return 0;
+      }
+
       await ensureVanjarDirectories(paths);
       const db = new VanjarDatabase(paths.dbPath);
       const schemaVersion = db.getSchemaVersion();
@@ -207,24 +241,42 @@ export async function runCli(
       }
 
       const clientIdx = args.indexOf('--client');
-      const targetClient =
-        clientIdx !== -1 ? (args[clientIdx + 1] as SupportedMcpClient | undefined) : undefined;
+      const rawClient = clientIdx !== -1 ? args[clientIdx + 1] : undefined;
+      if (clientIdx !== -1 && (!rawClient || rawClient.startsWith('-'))) {
+        process.stderr.write(
+          `Missing value for --client. Choose: ${CANONICAL_MCP_CLIENTS.join(', ')}.\n`
+        );
+        return 1;
+      }
+
       let installedClientMsg = '';
-      if (targetClient) {
-        if (!['antigravity', 'claude', 'cursor'].includes(targetClient)) {
+      let manualSnippetBlock = '';
+      let restartMsg = '';
+
+      if (rawClient) {
+        const canonical = normalizeMcpClient(rawClient);
+        if (!canonical) {
           process.stderr.write(
-            `Unsupported --client "${targetClient}". Choose: antigravity, claude, cursor.\n`
+            `Unsupported --client "${rawClient}". Choose: ${CANONICAL_MCP_CLIENTS.join(', ')} (alias: claude).\n`
           );
           return 1;
         }
         const entrypoint =
           options?.entrypointPath ?? path.resolve(repoRoot, 'dist', 'index.js');
         const res = await installMcpClientConfig({
-          client: targetClient,
+          client: canonical as SupportedMcpClient,
           entrypointPath: entrypoint,
           bridgePort: config.VANJAR_BRIDGE_PORT,
+          httpPort: config.VANJAR_HTTP_PORT,
+          vanjarHomeDir: paths.homeDir,
         });
-        installedClientMsg = `- MCP client (${targetClient}): configured at ${res.configPath}${res.backupPath ? ` (backup: ${res.backupPath})` : ''}\n`;
+        if (res.autoConfigured) {
+          installedClientMsg = `- MCP client (${res.displayName}): configured at ${res.configPath}${res.backupPath ? ` (backup: ${res.backupPath})` : ''} [validated=${res.validated}]\n`;
+        } else {
+          installedClientMsg = `- MCP client (${res.displayName}): manual setup required — generated template at ${res.configPath} (client NOT auto-configured)\n`;
+          manualSnippetBlock = `\nGenerated configuration template (${res.configPath}):\n${res.generatedSnippet}`;
+        }
+        restartMsg = `- Next step: ${res.restartInstruction}\n`;
       }
 
       const doctor = await runDoctor(config, { launchChromium: false, repoRoot });
@@ -233,10 +285,62 @@ export async function runCli(
       process.stdout.write(`- SQLite DB: ${paths.dbPath} (schema v${schemaVersion})\n`);
       process.stdout.write(`- Bridge state: ${paths.stateFilePath} (credentials stored securely, not echoed)\n`);
       if (installedClientMsg) process.stdout.write(installedClientMsg);
+      if (restartMsg) process.stdout.write(restartMsg);
       for (const c of doctor.checks) {
         process.stdout.write(`- [${c.ok ? 'OK' : 'WARN'}] ${c.name}: ${c.detail}\n`);
       }
+      if (manualSnippetBlock) process.stdout.write(manualSnippetBlock);
       return doctor.ok ? 0 : 1;
+    }
+
+    case 'clients': {
+      const asJson = args.includes('--json');
+      const detected = detectMcpClients({ vanjarHomeDir: paths.homeDir });
+      if (asJson) {
+        process.stdout.write(`${JSON.stringify({ version: VANJAR_VERSION, clients: detected }, null, 2)}\n`);
+      } else {
+        process.stdout.write(`VANJAR Supported MCP Clients (v${VANJAR_VERSION})\n\n`);
+        for (const item of detected) {
+          const badge =
+            item.status === 'configured'
+              ? 'CONFIGURED'
+              : item.status === 'manual_only'
+                ? 'MANUAL'
+                : 'NOT_CONFIGURED';
+          process.stdout.write(
+            `- [${badge}] ${item.displayName} (${item.client}) | transport: ${item.transport}\n  ${item.detail}\n`
+          );
+        }
+      }
+      return 0;
+    }
+
+    case 'compatibility': {
+      const asJson = args.includes('--json');
+      const matrix = getCompatibilityMatrix();
+      if (asJson) {
+        process.stdout.write(
+          `${JSON.stringify(
+            {
+              version: VANJAR_VERSION,
+              toolsCount: 39,
+              transports: ['stdio', 'streamable-http'],
+              clients: matrix,
+            },
+            null,
+            2
+          )}\n`
+        );
+      } else {
+        process.stdout.write(`VANJAR Universal MCP Compatibility Matrix (v${VANJAR_VERSION})\n`);
+        process.stdout.write(`Tools: 39 | Transports: stdio, streamable-http\n\n`);
+        for (const row of matrix) {
+          process.stdout.write(
+            `- ${row.displayName} (${row.client})\n  Transport: ${row.transport} | Auto-setup: ${row.autoSetup ? 'Yes' : 'No (template)'} | Command: ${row.setupCommand}\n  Notes: ${row.notes}\n`
+          );
+        }
+      }
+      return 0;
     }
 
     case 'doctor': {
@@ -492,10 +596,71 @@ export async function runCli(
 
     default:
       process.stderr.write(
-        `Unknown VANJAR command "${cmd}". Available: setup, start, stop, status, doctor, version, export, backup, restore, logs, demo, mcp\n`
+        `Unknown VANJAR command "${cmd}". Run \`vanjar --help\` for usage.\n`
       );
       return 1;
   }
+}
+
+function printMainHelp(): void {
+  process.stdout.write(
+    [
+      `VANJAR v${VANJAR_VERSION} — Universal AI Browser Automation MCP Server`,
+      '',
+      'Usage:',
+      '  vanjar [command] [options]',
+      '',
+      'MCP Server Commands:',
+      '  mcp [--transport stdio|http] [--host 127.0.0.1] [--port 47822]',
+      '                        Start the VANJAR MCP server (default: stdio)',
+      '  start --daemon        Start VANJAR background daemon',
+      '  stop                  Stop VANJAR background daemon',
+      '',
+      'Setup & Compatibility:',
+      '  setup [--client <name>]  Initialize VANJAR and configure an MCP client',
+      '  setup --help             Show supported clients and setup options',
+      '  clients [--json]         List supported MCP clients and detected status',
+      '  compatibility [--json]   Show the universal client compatibility matrix',
+      '',
+      'Diagnostics & Data:',
+      '  doctor [--no-browser-launch] [--json]  Run environment & security checks',
+      '  demo                  Run an isolated local browser self-test',
+      '  status                Show daemon, bridge, and SQLite storage status',
+      '  version               Print version and schema metadata',
+      '  backup [--out <file>] Create a hot SQLite backup',
+      '  restore <backup-file> Validate and restore a SQLite backup',
+      '  export [--task <id>] [--out <file>]  Export task/history data as JSON',
+      '  logs [--lines <n>]    Show recent VANJAR log lines',
+      '',
+    ].join('\n')
+  );
+}
+
+function printSetupHelp(): void {
+  process.stdout.write(
+    [
+      `VANJAR Setup (v${VANJAR_VERSION})`,
+      '',
+      'Usage:',
+      '  vanjar setup [--client <client>]',
+      '',
+      'Supported --client values:',
+      '  antigravity     Google Antigravity (~/.gemini/config/mcp_config.json)',
+      '  claude-desktop  Claude Desktop (claude_desktop_config.json; alias: claude)',
+      '  claude-code     Claude Code (~/.claude.json)',
+      '  codex           OpenAI Codex CLI (~/.codex/config.toml)',
+      '  cursor          Cursor (.cursor/mcp.json)',
+      '  chatgpt         ChatGPT Custom MCP (generates Streamable HTTP template)',
+      '  generic         Generic MCP client (generates STDIO + HTTP template)',
+      '',
+      'Safety guarantees:',
+      '  - Merges into existing client configs without overwriting other servers',
+      '  - Preserves unrelated user settings',
+      '  - Creates a timestamped .bak-* backup before modifying existing files',
+      '  - Validates the generated configuration file',
+      '',
+    ].join('\n')
+  );
 }
 
 function checkPortAvailable(port: number): Promise<boolean> {

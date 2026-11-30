@@ -1,6 +1,6 @@
 {
   "name": "vanjar",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "VANJAR — Universal AI Browser Automation Engine powered by Playwright and the Model Context Protocol",
   "type": "module",
   "main": "dist/index.js",
@@ -10,6 +10,7 @@
   "files": [
     "dist",
     "extension/dist",
+    "assets",
     "docs",
     "README.md",
     "CHANGELOG.md",
