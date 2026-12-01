@@ -50,6 +50,13 @@ vanjar setup --client claude-code
 ```
 This safely merges `mcpServers.vanjar` into `~/.claude.json` (user scope) after creating a timestamped backup.
 
+### Alternative: Claude Code plugin
+```
+/plugin marketplace add Sivanesanbalu/vanjar
+/plugin install vanjar@vanjar
+```
+Runs VANJAR from npm via `npx`; no global install needed. See [DIRECTORY_LISTINGS.md](DIRECTORY_LISTINGS.md).
+
 ### Alternative: Claude Code CLI
 ```bash
 claude mcp add vanjar -- node /absolute/path/to/vanjar/dist/index.js

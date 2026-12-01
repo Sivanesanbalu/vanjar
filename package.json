@@ -1,6 +1,7 @@
 {
   "name": "@sivanesan90007/vanjar",
   "version": "0.8.1",
+  "mcpName": "io.github.sivanesanbalu/vanjar",
   "description": "VANJAR — Universal AI Browser Automation Engine powered by Playwright and the Model Context Protocol",
   "type": "module",
   "main": "dist/index.js",

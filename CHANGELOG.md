@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased] — Directory listings
+- Added official MCP Registry metadata: `server.json` and `"mcpName": "io.github.sivanesanbalu/vanjar"` in `package.json`. The first registry publish goes with the next npm release, since the registry checks `mcpName` in the published package.
+- This repository is now a Claude Code plugin and marketplace (`.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.mcp.json`): `/plugin marketplace add Sivanesanbalu/vanjar`, then `/plugin install vanjar@vanjar`.
+- Added [docs/DIRECTORY_LISTINGS.md](docs/DIRECTORY_LISTINGS.md) with publish steps and a draft Google Antigravity MCP Store listing request.
+- Added `tests/unit/listingMetadata.test.ts` to keep listing versions in sync with `package.json`.
+
 ## [0.8.1] — Bug Fixes, Scoped npm Packaging & QA Hardening
 - Fixed `browser_type` selector resolution bug in `src/browser/actions.ts` where `params.text` was passed to `resolveLocator()`, causing `getByText` to shadow `selector` targets.
 - Fixed Streamable HTTP `413 Payload Too Large` socket teardown in `src/transport/httpServer.ts` so oversized requests receive a clean `413` JSON response.

@@ -1,0 +1,20 @@
+{
+  "name": "vanjar",
+  "version": "0.8.1",
+  "description": "VANJAR: local AI browser automation over MCP. Observe pages, act, verify results, and require human approval for risky actions.",
+  "author": {
+    "name": "Sivanesanbalu",
+    "url": "https://github.com/Sivanesanbalu"
+  },
+  "homepage": "https://github.com/Sivanesanbalu/vanjar#readme",
+  "repository": "https://github.com/Sivanesanbalu/vanjar",
+  "license": "MIT",
+  "keywords": [
+    "browser",
+    "automation",
+    "mcp",
+    "playwright",
+    "agent"
+  ],
+  "icon": "./assets/vanjar-logo.png"
+}
