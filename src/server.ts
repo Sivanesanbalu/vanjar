@@ -27,7 +27,7 @@ import { TaskManager } from './tasks/taskManager.js';
 import { registerBrowserTools } from './tools/registerTools.js';
 import { Logger } from './utils/logger.js';
 
-export const VANJAR_VERSION = '0.8.3';
+export const VANJAR_VERSION = '0.8.4';
 
 export interface VanjarServerContext {
   server: McpServer;

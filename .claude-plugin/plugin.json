@@ -1,6 +1,6 @@
 {
   "name": "vanjar",
-  "version": "0.8.3",
+  "version": "0.8.4",
   "description": "VANJAR: local AI browser automation over MCP. Observe pages, act, verify results, and require human approval for risky actions.",
   "author": {
     "name": "Sivanesanbalu",

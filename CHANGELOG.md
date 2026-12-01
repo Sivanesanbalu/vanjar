@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased] — v0.8.4 reliability (from the real LinkedIn test)
+## [0.8.4] — Reliability: file uploads, live form values, longer tasks
 - **New tool `browser_upload`** (40 tools now): attaches local files to a file input or file picker. Always requires approval, showing file names and the website. Files must be inside `VANJAR_UPLOAD_DIRS` (default Downloads, Documents, Desktop); symlinks are resolved; hidden/secret files (`.ssh`, `.env`, private keys) and files over 20 MB are refused. Does not submit the form.
 - `browser_extract`: `attribute: "value"` now returns the live value of inputs/selects/textareas (it returned the stale HTML default). Sensitive fields (card numbers, OTPs) are redacted. Fields whose selector matches nothing are listed under `notFound` with a hint to use `browser_observe`.
 - Tasks now default to 30 minutes (was 5), with `maxDurationMinutes` on `task_create`; `VANJAR_MAX_TASK_DURATION_MS` (now 1 hour by default) remains the ceiling and `VANJAR_DEFAULT_TASK_DURATION_MS` sets the default.
