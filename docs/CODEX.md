@@ -27,4 +27,4 @@ VANJAR_LOG_LEVEL = "info"
 
 ## Verify in Codex
 
-Start a new Codex CLI session and run `/mcp` (or `codex mcp list`) to confirm `vanjar` and its 39 tools are available.
+Start a new Codex CLI session and run `/mcp` (or `codex mcp list`) to confirm `vanjar` and its 40 tools are available.

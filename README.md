@@ -13,7 +13,7 @@
 
 ## Universal MCP Compatibility Overview
 
-VANJAR (`v0.8.3`) exposes **39 MCP tools** over both **STDIO** (for local AI clients) and **Streamable HTTP** (for authenticated remote-compatible MCP connections). Any MCP-compatible AI agent gets the exact same browser automation, session isolation, task memory, verification, and human-in-the-loop safety controls.
+VANJAR (`v0.8.3`) exposes **40 MCP tools** over both **STDIO** (for local AI clients) and **Streamable HTTP** (for authenticated remote-compatible MCP connections). Any MCP-compatible AI agent gets the exact same browser automation, session isolation, task memory, verification, and human-in-the-loop safety controls.
 
 ```text
 AI Clients (Antigravity / Claude Desktop / Claude Code / Codex / Cursor / ChatGPT* / Generic MCP)
@@ -168,7 +168,7 @@ vanjar mcp --transport http --port 47822
 
 ---
 
-## 39 MCP Tool Categories
+## 40 MCP Tool Categories
 
 1. **Browser & Navigation (`browser_*`):** `browser_open`, `browser_back`, `browser_wait`, `browser_stop`, `browser_get_tabs`, `browser_switch_tab`
 2. **Observation & Extraction:** `browser_observe`, `browser_read_page`, `browser_extract`, `browser_screenshot`

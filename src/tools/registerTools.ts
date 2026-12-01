@@ -15,6 +15,7 @@ import {
 import { redactSecrets } from '../security/redaction.js';
 import { UrlPolicyError } from '../security/urlPolicy.js';
 import type { ActionHistory } from '../tasks/actionHistory.js';
+import { FilePolicyError } from '../security/filePolicy.js';
 import {
   ApprovalInvalidStateError,
   type ApprovalManager,
@@ -46,6 +47,7 @@ import {
   BrowserSwitchTabSchema,
   BrowserTypeSchema,
   BrowserVerifySchema,
+  BrowserUploadSchema,
   BrowserWaitSchema,
   NativeChromeActionSchema,
   NativeChromeDeselectSchema,
@@ -98,7 +100,8 @@ function errorResult(toolName: string, err: unknown, logger: Logger): CallToolRe
     err instanceof ApprovalRequiredError ||
     err instanceof ApprovalNotFoundError ||
     err instanceof ApprovalInvalidStateError ||
-    err instanceof NativeTabError
+    err instanceof NativeTabError ||
+    err instanceof FilePolicyError
       ? err.code
       : err instanceof TaskCancelledError
         ? 'TASK_CANCELLED'
@@ -375,7 +378,7 @@ export function registerBrowserTools(deps: RegisterToolsDeps): void {
     {
       title: 'Wait for Condition',
       description:
-        'Wait with a bounded timeout for an element state, URL substring, or page load state.',
+        'Wait with a bounded timeout for an element state, URL substring, or page load state. On busy sites that never go network-idle, "networkidle" returns networkIdle:false once the page has loaded instead of failing.',
       inputSchema: BrowserWaitSchema,
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
     },
@@ -384,6 +387,24 @@ export function registerBrowserTools(deps: RegisterToolsDeps): void {
         return jsonResult(await actions.wait(args));
       } catch (err) {
         return errorResult('browser_wait', err, logger);
+      }
+    }
+  );
+
+  server.registerTool(
+    'browser_upload',
+    {
+      title: 'Upload Files',
+      description:
+        'Attach local files to a file input (or the file picker an element opens) without submitting the form. Always requires approval: with task_id it returns status "waiting_for_approval" and an approvalId listing the files and website for task_approve_action; without task_id it fails with APPROVAL_REQUIRED. Files must be inside VANJAR_UPLOAD_DIRS (default: Downloads, Documents, Desktop); hidden/secret files and files over 20 MB are refused.',
+      inputSchema: BrowserUploadSchema,
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+    },
+    async (args) => {
+      try {
+        return jsonResult(await actions.uploadFiles(args));
+      } catch (err) {
+        return errorResult('browser_upload', err, logger);
       }
     }
   );
@@ -507,6 +528,8 @@ export function registerBrowserTools(deps: RegisterToolsDeps): void {
           taskManager.createTask({
             description: args.description,
             totalSteps: args.totalSteps,
+            maxDurationMs:
+              args.maxDurationMinutes !== undefined ? args.maxDurationMinutes * 60_000 : undefined,
             sessionId: args.session_id,
           })
         );

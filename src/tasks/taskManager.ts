@@ -90,7 +90,10 @@ export interface TaskRecord {
 
 export interface ExecutionBounds {
   maxSteps: number;
+  /** Hard ceiling for any task's duration. */
   maxDurationMs: number;
+  /** Duration used when task_create does not ask for one (capped by maxDurationMs). */
+  defaultDurationMs?: number;
   maxActiveTasks: number;
   maxActionsPerMinute: number;
   maxMemoryItems: number;
@@ -233,7 +236,7 @@ export class TaskManager {
     const now = Date.now();
     const maxSteps = Math.min(params.maxSteps ?? this.bounds.maxSteps, this.bounds.maxSteps);
     const maxDurationMs = Math.min(
-      params.maxDurationMs ?? this.bounds.maxDurationMs,
+      params.maxDurationMs ?? this.bounds.defaultDurationMs ?? this.bounds.maxDurationMs,
       this.bounds.maxDurationMs
     );
 

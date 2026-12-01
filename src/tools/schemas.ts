@@ -202,6 +202,25 @@ export const BrowserExtractSchema = z.object({
     .describe('List of structured fields to extract from the current page'),
 });
 
+export const BrowserUploadSchema = z.object({
+  ...contextFields,
+  ...targetFields,
+  file_paths: z
+    .array(z.string().min(1))
+    .min(1)
+    .max(5)
+    .describe(
+      'Absolute paths of local files to upload (max 5, 20 MB each). Must be inside VANJAR_UPLOAD_DIRS (default: Downloads, Documents, Desktop); hidden and secret files are refused.'
+    ),
+  timeoutMs: z
+    .number()
+    .int()
+    .min(500)
+    .max(60000)
+    .optional()
+    .describe('Bounded wait timeout in milliseconds (500-60000)'),
+});
+
 export const BrowserWaitSchema = z.object({
   ...contextFields,
   selector: z
@@ -335,6 +354,15 @@ export const TaskCreateSchema = z.object({
     .max(200)
     .optional()
     .describe('Optional expected number of steps'),
+  maxDurationMinutes: z
+    .number()
+    .int()
+    .min(1)
+    .max(60)
+    .optional()
+    .describe(
+      'Optional time limit in minutes (default 30, capped by VANJAR_MAX_TASK_DURATION_MS). Use more when a human must answer questions or approve steps.'
+    ),
   session_id: contextFields.session_id,
 });
 

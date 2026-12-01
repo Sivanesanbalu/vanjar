@@ -55,7 +55,7 @@ Draft post (review before posting):
 
 > **Title:** [MCP Store] Listing request: VANJAR — local AI browser automation (open source, STDIO)
 >
-> **What it is:** VANJAR is an open-source (MIT) MCP server that lets an agent drive a real Chromium browser on the user's own machine: observe pages, click and type, extract data, verify that an action worked, and recover from failures. 39 tools.
+> **What it is:** VANJAR is an open-source (MIT) MCP server that lets an agent drive a real Chromium browser on the user's own machine: observe pages, click and type, extract data, verify that an action worked, and recover from failures. 40 tools.
 >
 > **Why it's useful in Antigravity:** testing web apps you're building, reading docs and dashboards, and multi-step browser tasks, all kept on the local machine.
 >

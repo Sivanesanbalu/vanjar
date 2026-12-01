@@ -110,7 +110,7 @@ describe('Streamable HTTP MCP Transport & Security', () => {
       });
       expect(bigRes.status).toBe(413);
 
-      // 5. Authenticated MCP SDK client connects and lists all 39 tools
+      // 5. Authenticated MCP SDK client connects and lists all 40 tools
       const transport = new StreamableHTTPClientTransport(new URL(`${baseUrl}/mcp`), {
         requestInit: {
           headers: {
@@ -124,7 +124,7 @@ describe('Streamable HTTP MCP Transport & Security', () => {
       );
       await client.connect(transport);
       const listed = await client.listTools();
-      expect(listed.tools.length).toBe(39);
+      expect(listed.tools.length).toBe(40);
       await client.close();
     } finally {
       await httpMcp.stop();

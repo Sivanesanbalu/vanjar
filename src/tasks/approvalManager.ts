@@ -89,6 +89,23 @@ const HIGH_RISK_KEYWORDS: Array<{ pattern: RegExp; category: string }> = [
   { pattern: /\b(password|security\s+settings|2fa|mfa|api\s*key)\b/i, category: 'account_security' },
 ];
 
+/**
+ * Common harmless UI phrases that contain risky keywords ("Apply filters",
+ * "Order history", "201 comments"). They are removed before the keyword scan,
+ * so anything else in the same text (e.g. a "/checkout" link) still counts.
+ */
+const BENIGN_PHRASES: RegExp[] = [
+  /\b(apply|clear|reset|remove)\s+(all\s+)?filters?\b/gi,
+  /\b(sort|filter)\s+(order|by)\b/gi,
+  /\b(order\s+(history|status|details)|(your|my|past|view|track)\s+orders?)\b/gi,
+  /\b(\d+\s+comments?|(view|show|see|hide|read)\s+(all\s+)?comments?)\b/gi,
+  /\b(email|message)\s+(address|preferences)\b/gi,
+];
+
+function stripBenignPhrases(text: string): string {
+  return BENIGN_PHRASES.reduce((acc, re) => acc.replace(re, ' '), text);
+}
+
 const READ_ONLY_ACTIONS = new Set([
   'browser_read_page',
   'browser_observe',
@@ -123,7 +140,9 @@ export function classifyActionRisk(params: {
     };
   }
 
-  const combined = `${params.actionType} ${params.target} ${params.expectedOutcome ?? ''}`;
+  const combined = stripBenignPhrases(
+    `${params.actionType} ${params.target} ${params.expectedOutcome ?? ''}`
+  );
   for (const { pattern, category } of HIGH_RISK_KEYWORDS) {
     if (pattern.test(combined)) {
       return {

@@ -8,7 +8,7 @@ import { loadConfig } from '../../src/config/env.js';
 import { createVanjarServer, VANJAR_VERSION } from '../../src/server.js';
 import { VanjarHttpMcpServer } from '../../src/transport/httpServer.js';
 
-const EXPECTED_39_TOOLS = [
+const EXPECTED_TOOLS = [
   'browser_open',
   'browser_read_page',
   'browser_observe',
@@ -22,6 +22,7 @@ const EXPECTED_39_TOOLS = [
   'browser_switch_tab',
   'browser_extract',
   'browser_wait',
+  'browser_upload',
   'browser_back',
   'browser_stop',
   'session_create',
@@ -50,7 +51,7 @@ const EXPECTED_39_TOOLS = [
   'native_chrome_deselect',
 ] as const;
 
-describe('All 39 MCP Tools Protocol & Concurrency QA', () => {
+describe('All 40 MCP Tools Protocol & Concurrency QA', () => {
   const tempDirs: string[] = [];
 
   afterEach(async () => {
@@ -59,7 +60,7 @@ describe('All 39 MCP Tools Protocol & Concurrency QA', () => {
     }
   });
 
-  it('exposes all 39 tools with valid schemas and handles concurrent & error calls over Streamable HTTP', async () => {
+  it('exposes all 40 tools with valid schemas and handles concurrent & error calls over Streamable HTTP', async () => {
     const homeDir = await fs.mkdtemp(path.join(os.tmpdir(), 'vanjar-39tools-'));
     tempDirs.push(homeDir);
 
@@ -93,8 +94,8 @@ describe('All 39 MCP Tools Protocol & Concurrency QA', () => {
 
       const listed = await client.listTools();
       const names = listed.tools.map((t) => t.name);
-      expect(names.length).toBe(39);
-      for (const expected of EXPECTED_39_TOOLS) {
+      expect(names.length).toBe(EXPECTED_TOOLS.length);
+      for (const expected of EXPECTED_TOOLS) {
         expect(names).toContain(expected);
       }
 

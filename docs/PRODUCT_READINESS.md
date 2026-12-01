@@ -11,4 +11,4 @@
 | MCP Compatibility | **Ready** | 32 Zod-validated tools verified over `StdioClientTransport`. |
 | Testing & Packaging | **Ready** | Automated unit, security, storage, CLI, and real Chromium integration tests + `release/vanjar-extension-v0.5.0.zip`. |
 
-**Overall Assessment:** Ready for **developer beta release (`v0.7.0`)** with onboarding wizard (`setup --client`), `doctor --json`, `demo`, rotating logs, 39 MCP tools, SQLite persistence, and Native Chrome mode. Not yet `1.0` until Chrome Web Store publishing and multi-platform (Linux/Windows) CI matrix are completed.
+**Overall Assessment:** Ready for **developer beta release (`v0.7.0`)** with onboarding wizard (`setup --client`), `doctor --json`, `demo`, rotating logs, 40 MCP tools, SQLite persistence, and Native Chrome mode. Not yet `1.0` until Chrome Web Store publishing and multi-platform (Linux/Windows) CI matrix are completed.

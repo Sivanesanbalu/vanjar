@@ -32,4 +32,4 @@ This creates a timestamped backup of `~/.gemini/config/mcp_config.json`, merges 
 
 ## Verify in Antigravity
 
-Reload Antigravity or start a new conversation and verify that `vanjar` exposes all 39 tools (e.g., by calling `session_list`).
+Reload Antigravity or start a new conversation and verify that `vanjar` exposes all 40 tools (e.g., by calling `session_list`).

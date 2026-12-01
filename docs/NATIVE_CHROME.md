@@ -7,7 +7,7 @@ VANJAR supports two distinct browser execution modes:
 VANJAR never silently switches between modes mid-task (`BrowserExecutionRouter.getProvider` locks each task's `browserMode`).
 
 ## Architecture
-`MCP Client` → `VANJAR MCP Engine (39 tools)` → `BrowserExecutionRouter` → `NativeChromeBrowserProvider` → `Authenticated 127.0.0.1 Bridge` → `Chrome Extension Service Worker` → `chrome.scripting.executeScript` (consented tab only).
+`MCP Client` → `VANJAR MCP Engine (40 tools)` → `BrowserExecutionRouter` → `NativeChromeBrowserProvider` → `Authenticated 127.0.0.1 Bridge` → `Chrome Extension Service Worker` → `chrome.scripting.executeScript` (consented tab only).
 
 ## Permissions & Consent
 - **Observe-Only (`observe_only`)**: Allows `native_chrome_observe` and `native_chrome_verify`. Blocks interactions.

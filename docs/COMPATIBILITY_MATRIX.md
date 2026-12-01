@@ -14,7 +14,7 @@
 | Antigravity | `~/.gemini/config/mcp_config.json` | `node dist/index.js setup --client antigravity` | Verified |
 | Claude Desktop | `~/Library/Application Support/Claude/claude_desktop_config.json` | `node dist/index.js setup --client claude` | Config generator verified |
 | Cursor | `.cursor/mcp.json` | `node dist/index.js setup --client cursor` | Config generator verified |
-| Generic MCP SDK Stdio Client | Any stdio launcher | `node dist/index.js mcp` | Verified (`39` tools) |
+| Generic MCP SDK Stdio Client | Any stdio launcher | `node dist/index.js mcp` | Verified (`40` tools) |
 
 ## Browsers
 - **Isolated Mode**: Playwright Chromium (`chromium_headless_shell-1255` / Chrome for Testing).

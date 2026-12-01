@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased] — v0.8.4 reliability (from the real LinkedIn test)
+- **New tool `browser_upload`** (40 tools now): attaches local files to a file input or file picker. Always requires approval, showing file names and the website. Files must be inside `VANJAR_UPLOAD_DIRS` (default Downloads, Documents, Desktop); symlinks are resolved; hidden/secret files (`.ssh`, `.env`, private keys) and files over 20 MB are refused. Does not submit the form.
+- `browser_extract`: `attribute: "value"` now returns the live value of inputs/selects/textareas (it returned the stale HTML default). Sensitive fields (card numbers, OTPs) are redacted. Fields whose selector matches nothing are listed under `notFound` with a hint to use `browser_observe`.
+- Tasks now default to 30 minutes (was 5), with `maxDurationMinutes` on `task_create`; `VANJAR_MAX_TASK_DURATION_MS` (now 1 hour by default) remains the ceiling and `VANJAR_DEFAULT_TASK_DURATION_MS` sets the default.
+- `browser_wait` with `loadState: "networkidle"` no longer fails on busy sites: once the page has loaded it returns `networkIdle: false` with a note.
+- Fewer approval false alarms: "Apply filters", "Order history", "Sort order", "201 comments", "Remove filter", "Email address" no longer need approval; risky text elsewhere in the same element (e.g. a `/checkout` link) still does.
+- Correction: the v0.8.3 docs listed a shadow-DOM limitation for `browser_extract`. That was a misdiagnosis (wrong selectors during the LinkedIn test); the real issues were the two extract bugs above.
+- Added `tests/unit/filePolicyAndRisk.test.ts` and `tests/integration/v084Reliability.test.ts` (29 tests; 146 total).
+
 ## [0.8.3] — MCP Registry namespace fix
 - Fixed the MCP Registry name to `io.github.Sivanesanbalu/vanjar` (capital S). The registry's GitHub namespace is case-sensitive, so `io.github.sivanesanbalu/vanjar` in 0.8.2 was rejected (403) and the npm `mcpName` must match it exactly. No code changes.
 

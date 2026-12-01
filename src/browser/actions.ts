@@ -16,6 +16,7 @@ import {
   computeProposalHash,
 } from '../tasks/approvalManager.js';
 import { TaskManager } from '../tasks/taskManager.js';
+import { defaultUploadDirs, validateUploadPaths } from '../security/filePolicy.js';
 import { verifyBrowserState, type VerificationExpectation } from './verifier.js';
 import type { Logger } from '../utils/logger.js';
 import { extractStructuredData, readPageContent, type ExtractFieldSpec } from './extractor.js';
@@ -911,7 +912,7 @@ export class BrowserActions {
     session_id?: string;
     task_id?: string;
   }) {
-    return this.executeTracked({
+    return this.executeTracked<Record<string, unknown>>({
       actionType: 'browser_wait',
       sessionId: params.session_id,
       taskId: params.task_id,
@@ -957,7 +958,31 @@ export class BrowserActions {
         }
 
         const loadState = params.loadState ?? 'load';
-        await page.waitForLoadState(loadState, { timeout });
+        if (loadState === 'networkidle') {
+          // Busy sites (feeds, chat, analytics) never go network-idle. Report
+          // that honestly instead of failing when the page itself has loaded.
+          const idle = await page
+            .waitForLoadState('networkidle', { timeout })
+            .then(() => true)
+            .catch(() => false);
+          if (!idle) {
+            await page.waitForLoadState('load', { timeout: Math.min(timeout, 5000) });
+            const url = redactSecrets(page.url());
+            return {
+              url,
+              result: {
+                sessionId: session.id,
+                condition: 'loadState "networkidle"',
+                networkIdle: false,
+                reachedLoadState: 'load',
+                note: 'The page loaded, but its network never went idle (common on sites with live updates). Wait for a specific selector or URL instead.',
+                url,
+              },
+            };
+          }
+        } else {
+          await page.waitForLoadState(loadState, { timeout });
+        }
         const url = redactSecrets(page.url());
         return {
           url,
@@ -1062,6 +1087,8 @@ export class BrowserActions {
     toolArgs: Record<string, unknown>;
     taskId?: string;
     preApprovedId?: string;
+    /** Always require approval, whatever the element text says (e.g. uploads). */
+    alwaysRequire?: boolean;
   }): Promise<void> {
     if (params.preApprovedId) return;
 
@@ -1069,6 +1096,7 @@ export class BrowserActions {
       actionType: params.actionType,
       target: `${params.agentTarget} | ${params.pageTarget}`,
       url: params.pageUrl,
+      requiresApproval: params.alwaysRequire,
     });
     if (!assessment.requiresApproval) return;
 
@@ -1128,6 +1156,91 @@ export class BrowserActions {
       reason: approval.reason,
       expiresAt: approval.expiresAt,
       message: `Not performed. Ask the user, then call task_approve_action with approval_id="${approval.approvalId}" or task_reject_action.`,
+    });
+  }
+
+  /**
+   * Uploads local files into a file input (or the file chooser an element
+   * opens). Files must pass the upload file policy, and every upload needs
+   * explicit approval because it sends local data to a website.
+   */
+  async uploadFiles(
+    params: TargetDescriptor &
+      ApprovalGateOptions & {
+        file_paths: string[];
+        timeoutMs?: number;
+        session_id?: string;
+        task_id?: string;
+      }
+  ) {
+    const allowedDirs =
+      this.config.VANJAR_UPLOAD_DIRS.length > 0
+        ? this.config.VANJAR_UPLOAD_DIRS
+        : defaultUploadDirs();
+    const realPaths = validateUploadPaths(params.file_paths, allowedDirs);
+    const fileNames = realPaths.map((p) => p.split(/[\\/]/).pop() ?? p);
+
+    return this.executeTracked<Record<string, unknown>>({
+      actionType: 'browser_upload',
+      sessionId: params.session_id,
+      taskId: params.task_id,
+      targetDescription: `upload ${fileNames.join(', ')}`,
+      allowRetry: false,
+      fn: async (session) => {
+        const page = await this.sessionManager.getActivePage(session);
+        const { locator, description } = resolveLocator(page, params);
+        const timeout = this.clampTimeout(params.timeoutMs);
+        await locator.waitFor({ state: 'attached', timeout });
+
+        await this.enforceApprovalGate({
+          session,
+          pageUrl: page.url(),
+          actionType: 'browser_upload',
+          agentTarget: `upload ${fileNames.join(', ')} via ${description}`,
+          pageTarget: `files: ${fileNames.join(', ')} -> ${redactSecrets(page.url())}`,
+          toolArgs: {
+            selector: params.selector,
+            role: params.role,
+            name: params.name,
+            text: params.text,
+            label: params.label,
+            placeholder: params.placeholder,
+            file_paths: realPaths,
+          },
+          taskId: params.task_id,
+          preApprovedId: params[PRE_APPROVED],
+          alwaysRequire: true,
+        });
+
+        const isFileInput = await locator
+          .evaluate(
+            (el) =>
+              el.tagName.toLowerCase() === 'input' &&
+              (el.getAttribute('type') ?? '').toLowerCase() === 'file'
+          )
+          .catch(() => false);
+        if (isFileInput) {
+          await locator.setInputFiles(realPaths, { timeout });
+        } else {
+          const chooserPromise = page.waitForEvent('filechooser', { timeout });
+          await locator.click({ timeout });
+          const chooser = await chooserPromise;
+          await chooser.setFiles(realPaths, { timeout });
+        }
+
+        const url = redactSecrets(page.url());
+        return {
+          url,
+          result: {
+            sessionId: session.id,
+            uploaded: fileNames,
+            into: description,
+            submitted: false,
+            url,
+            note: 'Files were attached to the page; the form itself has not been submitted.',
+          },
+        };
+      },
     });
   }
 
@@ -1318,6 +1431,20 @@ export class BrowserActions {
           text: String(args.text ?? args.value ?? ''),
           session_id: consumed.sessionId,
           task_id: consumed.taskId,
+        });
+        break;
+      case 'browser_upload':
+        actionResult = await this.uploadFiles({
+          selector: args.selector as string | undefined,
+          role: args.role as string | undefined,
+          name: args.name as string | undefined,
+          text: args.text as string | undefined,
+          label: args.label as string | undefined,
+          placeholder: args.placeholder as string | undefined,
+          file_paths: (args.file_paths as string[] | undefined) ?? [],
+          session_id: consumed.sessionId,
+          task_id: consumed.taskId,
+          [PRE_APPROVED]: consumed.approvalId,
         });
         break;
       case 'browser_open':
