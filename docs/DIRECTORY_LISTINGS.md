@@ -15,7 +15,7 @@ VANJAR is a **local** STDIO server that drives a browser on the user's machine. 
 
 ## 1. Official MCP Registry
 
-The registry stores metadata only and points at the npm package. It verifies ownership by reading `mcpName` from the **published** npm package, so the npm version named in `server.json` must contain `"mcpName": "io.github.sivanesanbalu/vanjar"`.
+The registry stores metadata only and points at the npm package. It verifies ownership by reading `mcpName` from the **published** npm package, so the npm version named in `server.json` must contain `"mcpName": "io.github.Sivanesanbalu/vanjar"`.
 
 `@sivanesan90007/vanjar@0.8.1` was published before `mcpName` was added, so the first registry publish uses 0.8.2, the first npm release that contains it.
 
@@ -26,9 +26,9 @@ Release steps:
 3. Install the publisher: `brew install mcp-publisher`.
 4. Sign in with GitHub (as `Sivanesanbalu`): `mcp-publisher login github`.
 5. Publish: `mcp-publisher publish`.
-6. Check: `curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.sivanesanbalu/vanjar"`.
+6. Check: `curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.Sivanesanbalu/vanjar"`.
 
-Constraints: `description` must be 100 characters or fewer, and the `name` must start with `io.github.sivanesanbalu/` because publishing uses GitHub sign-in.
+Constraints: `description` must be 100 characters or fewer, and the `name` must start with `io.github.Sivanesanbalu/` because publishing uses GitHub sign-in.
 
 ## 2. Claude Code plugin
 
