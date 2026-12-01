@@ -16,5 +16,9 @@
     "playwright",
     "agent"
   ],
-  "icon": "./assets/vanjar-logo.png"
+  "icon": "./assets/vanjar-logo.png",
+  "documentationUrl": "https://github.com/Sivanesanbalu/vanjar/blob/main/docs/HOW_TO_USE.md",
+  "supportUrl": "https://github.com/Sivanesanbalu/vanjar/issues",
+  "privacyPolicyUrl": "https://github.com/Sivanesanbalu/vanjar/blob/main/docs/PRIVACY.md",
+  "termsOfServiceUrl": "https://github.com/Sivanesanbalu/vanjar/blob/main/LICENSE"
 }
