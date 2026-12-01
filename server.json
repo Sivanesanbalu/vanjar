@@ -1,0 +1,48 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.sivanesanbalu/vanjar",
+  "title": "VANJAR",
+  "description": "Local AI browser automation: observe, act, verify, recover, with human approval for risky actions.",
+  "repository": {
+    "url": "https://github.com/Sivanesanbalu/vanjar",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/Sivanesanbalu/vanjar#readme",
+  "version": "0.8.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@sivanesan90007/vanjar",
+      "version": "0.8.1",
+      "transport": { "type": "stdio" },
+      "packageArguments": [
+        { "type": "positional", "value": "mcp" }
+      ],
+      "environmentVariables": [
+        {
+          "name": "VANJAR_HEADLESS",
+          "description": "Run Chromium without a visible window (true/false).",
+          "isRequired": false,
+          "format": "boolean",
+          "default": "true"
+        },
+        {
+          "name": "VANJAR_ALLOW_LOCALHOST",
+          "description": "Allow navigation to localhost (dev only; SSRF protection stays on for private IPs).",
+          "isRequired": false,
+          "format": "boolean",
+          "default": "false"
+        },
+        {
+          "name": "VANJAR_LOG_LEVEL",
+          "description": "Log level: debug, info, warn or error.",
+          "isRequired": false,
+          "format": "string",
+          "default": "info",
+          "choices": ["debug", "info", "warn", "error"]
+        }
+      ]
+    }
+  ]
+}

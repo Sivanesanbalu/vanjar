@@ -5,6 +5,10 @@
 - Risk keywords no longer treat "Sign in / Sign out / Sign on" as a legal agreement ("Sign up" and signing documents still need approval).
 - Approved `browser_click` now keeps `label`, `placeholder` and `exact` locator fields.
 - Added `tests/integration/approvalGate.test.ts` (7 tests).
+- Added official MCP Registry metadata: `server.json` and `"mcpName": "io.github.sivanesanbalu/vanjar"` in `package.json`. The first registry publish goes with the next npm release, since the registry checks `mcpName` in the published package.
+- This repository is now a Claude Code plugin and marketplace (`.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.mcp.json`): `/plugin marketplace add Sivanesanbalu/vanjar`, then `/plugin install vanjar@vanjar`.
+- Added [docs/DIRECTORY_LISTINGS.md](docs/DIRECTORY_LISTINGS.md) with publish steps and a draft Google Antigravity MCP Store listing request.
+- Added `tests/unit/listingMetadata.test.ts` to keep listing versions in sync with `package.json`.
 
 ## [0.8.1] — Bug Fixes, Scoped npm Packaging & QA Hardening
 - Fixed `browser_type` selector resolution bug in `src/browser/actions.ts` where `params.text` was passed to `resolveLocator()`, causing `getByText` to shadow `selector` targets.
