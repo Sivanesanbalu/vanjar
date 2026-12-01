@@ -1,4 +1,7 @@
+import fs from 'node:fs';
 import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { VanjarBridgeClient } from '../../extension/src/services/bridgeClient.js';
 import type { ConnectionState } from '../../extension/src/types/vanjar.js';
@@ -36,6 +39,8 @@ beforeAll(async () => {
     VANJAR_LOG_LEVEL: 'error',
     VANJAR_BRIDGE_ENABLED: 'true',
     VANJAR_BRIDGE_PORT: '0',
+    // Own database: tests run in parallel and must not share ~/.vanjar.
+    VANJAR_HOME_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'vanjar-p4-')),
   });
   vanjarCtx = createVanjarServer(config);
   const started = await vanjarCtx.startBridge();

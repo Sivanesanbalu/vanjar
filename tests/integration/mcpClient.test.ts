@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import os from 'node:os';
 import http from 'node:http';
 import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -30,6 +32,9 @@ beforeAll(async () => {
       VANJAR_HEADLESS: 'true',
       VANJAR_ALLOW_LOCALHOST: 'true',
       VANJAR_LOG_LEVEL: 'error',
+      // Own database and bridge port: tests run in parallel.
+      VANJAR_HOME_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'vanjar-mcp-')),
+      VANJAR_BRIDGE_PORT: '0',
     },
   });
 

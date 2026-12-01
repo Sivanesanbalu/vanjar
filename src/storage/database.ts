@@ -95,6 +95,16 @@ export class VanjarDatabase {
     for (const migration of pending) {
       this.db.exec('BEGIN IMMEDIATE;');
       try {
+        // Another VANJAR process may have applied this migration between our
+        // version read and acquiring the write lock (e.g. two MCP clients
+        // starting at once on a fresh install). Re-check under the lock.
+        const alreadyApplied = this.db
+          .prepare('SELECT 1 AS applied FROM schema_migrations WHERE version = ?;')
+          .get(migration.version);
+        if (alreadyApplied) {
+          this.db.exec('COMMIT;');
+          continue;
+        }
         migration.up(this.db);
         const appliedAt = new Date().toISOString();
         this.db

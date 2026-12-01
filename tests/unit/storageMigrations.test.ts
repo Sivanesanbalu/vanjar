@@ -28,6 +28,23 @@ describe('Phase 5 Storage, Migrations, Backup & Restore', () => {
     return dir;
   }
 
+  it('skips a migration another process applied after our version read (concurrent startup)', async () => {
+    const dir = await makeTempDir();
+    const dbPath = path.join(dir, 'vanjar.db');
+
+    // Process A opens the file but has not migrated yet.
+    const dbA = new VanjarDatabase(dbPath, { skipAutoMigrate: true });
+    // Process B starts and migrates fully.
+    const dbB = new VanjarDatabase(dbPath);
+    // Process A read the version before B finished (stale read of 0).
+    dbA.getSchemaVersion = () => 0;
+
+    expect(() => dbA.runMigrations()).not.toThrow();
+    expect(dbB.getSchemaVersion()).toBe(MIGRATIONS[MIGRATIONS.length - 1]!.version);
+    dbA.db.close();
+    dbB.db.close();
+  });
+
   it('runs transactional migrations, upgrades v1 -> v2 with backup, and rolls back failed migrations', async () => {
     const dir = await makeTempDir();
     const dbPath = path.join(dir, 'vanjar.db');

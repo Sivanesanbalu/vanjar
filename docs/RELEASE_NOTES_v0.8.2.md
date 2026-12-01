@@ -22,10 +22,11 @@
 ## Fixes
 - `vanjar doctor` requires Node.js 22.5+ (it said 20), and its `bridge_port` check fails when a non-VANJAR program holds the port.
 - Configuration errors name the `VANJAR_*` setting you set, not the internal `WEBPILOT_*` key.
+- Fixed a startup race where two AI apps starting VANJAR at the same moment on a new install could fail with a database migration error.
 
 ## Quality
 - CI now passes for the first time since v0.7.0: it installs Chromium and runs both unit and real-browser integration tests.
-- **30 test files / 116 tests** passing (was 25 / 73), including new approval-gate, SSRF, DNS-rebinding, doctor and listing-metadata tests.
+- **30 test files / 117 tests** passing (was 25 / 73), including new approval-gate, SSRF, DNS-rebinding, doctor and listing-metadata tests.
 
 ## Upgrade
 ```bash
