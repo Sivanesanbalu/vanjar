@@ -19,7 +19,12 @@ import { TaskManager } from '../tasks/taskManager.js';
 import { verifyBrowserState, type VerificationExpectation } from './verifier.js';
 import type { Logger } from '../utils/logger.js';
 import { extractStructuredData, readPageContent, type ExtractFieldSpec } from './extractor.js';
-import { inspectElementSensitivity, resolveLocator, type TargetDescriptor } from './locator.js';
+import {
+  describeElementForRisk,
+  inspectElementSensitivity,
+  resolveLocator,
+  type TargetDescriptor,
+} from './locator.js';
 import {
   InvalidElementIndexError,
   observePage,
@@ -34,6 +39,26 @@ import {
   type TabInfo,
   TaskCancelledError,
 } from './sessionManager.js';
+
+/**
+ * Marks a call as already approved through task_approve_action. A Symbol key
+ * cannot arrive through MCP tool arguments (JSON), so agents cannot set it.
+ */
+const PRE_APPROVED = Symbol('vanjar.preApproved');
+
+type ApprovalGateOptions = { [PRE_APPROVED]?: string };
+
+/**
+ * Thrown inside an action when the live element is high-risk and no approval
+ * was given. executeTracked turns it into a "waiting_for_approval" result.
+ */
+class ApprovalPendingSignal extends Error {
+  readonly code = 'APPROVAL_REQUIRED';
+  constructor(readonly payload: Record<string, unknown>) {
+    super(String(payload.reason ?? 'Approval required'));
+    this.name = 'ApprovalPendingSignal';
+  }
+}
 
 export type ObservedActionType =
   | 'click'
@@ -161,6 +186,22 @@ export class BrowserActions {
 
       return outcome.result;
     } catch (err) {
+      if (err instanceof ApprovalPendingSignal) {
+        // Not executed: record honestly, but do not count it as a task failure.
+        this.history.record({
+          taskId: params.taskId,
+          sessionId: resolvedSessionId,
+          actionType: params.actionType,
+          url: lastUrl,
+          targetDescription: params.targetDescription,
+          success: false,
+          durationMs: Date.now() - start,
+          errorCode: 'APPROVAL_REQUIRED',
+          retryCount,
+        });
+        return err.payload as T;
+      }
+
       const errorCode = extractErrorCode(err);
       const errMsg = err instanceof Error ? err.message : String(err);
 
@@ -325,7 +366,7 @@ export class BrowserActions {
     timeoutMs?: number;
     session_id?: string;
     task_id?: string;
-  }) {
+  } & ApprovalGateOptions) {
     const targetDesc =
       params.element_index !== undefined
         ? `${params.action}@element[${params.element_index}]`
@@ -398,6 +439,29 @@ export class BrowserActions {
         await verifyObservationFreshness(page, obs, element);
 
         const locator = page.locator(`[data-vanjar-obs="${element.obsToken}"]`).first();
+        if (params.action === 'click' || params.action === 'check' || params.action === 'select') {
+          await this.enforceApprovalGate({
+            session,
+            pageUrl: page.url(),
+            actionType: 'browser_action',
+            agentTarget: `${params.action} ${element.accessibleName}`,
+            pageTarget: [
+              element.accessibleName,
+              await describeElementForRisk(locator),
+              params.action === 'select' ? params.value : undefined,
+            ]
+              .filter((part): part is string => Boolean(part && part.trim()))
+              .join(' | '),
+            toolArgs: {
+              action: params.action,
+              element_index: params.element_index,
+              value: params.value,
+              observation_id: obs.observationId,
+            },
+            taskId: params.task_id,
+            preApprovedId: params[PRE_APPROVED],
+          });
+        }
         const beforeUrl = page.url();
         let loggedValue: string | undefined;
 
@@ -481,11 +545,12 @@ export class BrowserActions {
   }
 
   async click(
-    params: TargetDescriptor & {
-      timeoutMs?: number;
-      session_id?: string;
-      task_id?: string;
-    }
+    params: TargetDescriptor &
+      ApprovalGateOptions & {
+        timeoutMs?: number;
+        session_id?: string;
+        task_id?: string;
+      }
   ) {
     return this.executeTracked({
       actionType: 'browser_click',
@@ -499,6 +564,24 @@ export class BrowserActions {
         const timeout = this.clampTimeout(params.timeoutMs);
 
         await locator.waitFor({ state: 'visible', timeout });
+        await this.enforceApprovalGate({
+          session,
+          pageUrl: page.url(),
+          actionType: 'browser_click',
+          agentTarget: description,
+          pageTarget: await describeElementForRisk(locator),
+          toolArgs: {
+            selector: params.selector,
+            role: params.role,
+            name: params.name,
+            text: params.text,
+            label: params.label,
+            placeholder: params.placeholder,
+            exact: params.exact,
+          },
+          taskId: params.task_id,
+          preApprovedId: params[PRE_APPROVED],
+        });
         const beforeUrl = page.url();
         const targetAttr = await locator.getAttribute('target').catch(() => null);
         const popupTimeout = targetAttr === '_blank' ? 2000 : 150;
@@ -964,6 +1047,90 @@ export class BrowserActions {
     });
   }
 
+  /**
+   * Blocks a committing action (click/check/select) whose live element looks
+   * high-risk (pay, delete, send, submit, ...) unless it was approved via
+   * task_approve_action. Classification uses what the page says the element
+   * is, not only the agent's description, so it cannot be talked around.
+   */
+  private async enforceApprovalGate(params: {
+    session: ManagedSession;
+    pageUrl: string;
+    actionType: string;
+    agentTarget: string;
+    pageTarget: string;
+    toolArgs: Record<string, unknown>;
+    taskId?: string;
+    preApprovedId?: string;
+  }): Promise<void> {
+    if (params.preApprovedId) return;
+
+    const assessment = classifyActionRisk({
+      actionType: params.actionType,
+      target: `${params.agentTarget} | ${params.pageTarget}`,
+      url: params.pageUrl,
+    });
+    if (!assessment.requiresApproval) return;
+
+    const shownTarget = redactSecrets(params.pageTarget || params.agentTarget).slice(0, 200);
+    if (!params.taskId) {
+      throw new ApprovalRequiredError(
+        `"${shownTarget}" looks like a high-risk ${assessment.category ?? ''} action and was not performed. ` +
+          'Create a task with task_create, then retry with task_id so an approval request can be raised for the user.'
+      );
+    }
+
+    const currentUrl = redactSecrets(params.pageUrl);
+    const toolArgs = Object.fromEntries(
+      Object.entries(params.toolArgs).filter(([, v]) => v !== undefined)
+    );
+    const approval = this.approvalManager.createApprovalRequest(
+      {
+        taskId: params.taskId,
+        sessionId: params.session.id,
+        actionType: params.actionType,
+        target: shownTarget,
+        args: toolArgs,
+        url: currentUrl,
+      },
+      assessment
+    );
+
+    this.taskManager.setCheckpoint(params.taskId, {
+      category: 'approval_needed',
+      reason: approval.reason,
+      details: `Pending approval ${approval.approvalId} for ${approval.actionType} on "${approval.target}"`,
+      url: currentUrl,
+    });
+
+    this.eventBus?.emit('approval_required', {
+      taskId: params.taskId,
+      sessionId: params.session.id,
+      payload: {
+        approvalId: approval.approvalId,
+        actionType: approval.actionType,
+        target: approval.target,
+        riskLevel: approval.riskLevel,
+      },
+    });
+
+    throw new ApprovalPendingSignal({
+      taskId: params.taskId,
+      sessionId: params.session.id,
+      status: 'waiting_for_approval',
+      executed: false,
+      approvalRequired: true,
+      approvalId: approval.approvalId,
+      proposedAction: approval.actionType,
+      websiteUrl: approval.url,
+      target: approval.target,
+      riskLevel: approval.riskLevel,
+      reason: approval.reason,
+      expiresAt: approval.expiresAt,
+      message: `Not performed. Ask the user, then call task_approve_action with approval_id="${approval.approvalId}" or task_reject_action.`,
+    });
+  }
+
   async proposeAction(params: {
     task_id: string;
     session_id?: string;
@@ -1107,16 +1274,24 @@ export class BrowserActions {
     const args = consumed.args;
 
     switch (consumed.actionType) {
-      case 'browser_click':
+      case 'browser_click': {
+        const hasLocator = ['selector', 'role', 'name', 'text', 'label', 'placeholder'].some(
+          (k) => typeof args[k] === 'string'
+        );
         actionResult = await this.click({
-          selector: (args.selector as string | undefined) ?? consumed.target,
+          selector: hasLocator ? (args.selector as string | undefined) : consumed.target,
           role: args.role as string | undefined,
           name: args.name as string | undefined,
           text: args.text as string | undefined,
+          label: args.label as string | undefined,
+          placeholder: args.placeholder as string | undefined,
+          exact: args.exact as boolean | undefined,
           session_id: consumed.sessionId,
           task_id: consumed.taskId,
+          [PRE_APPROVED]: consumed.approvalId,
         });
         break;
+      }
       case 'browser_action':
         actionResult = await this.actByObservation({
           action: (args.action as ObservedActionType) ?? 'click',
@@ -1125,6 +1300,7 @@ export class BrowserActions {
           observation_id: args.observation_id as string | undefined,
           session_id: consumed.sessionId,
           task_id: consumed.taskId,
+          [PRE_APPROVED]: consumed.approvalId,
         });
         break;
       case 'browser_fill':

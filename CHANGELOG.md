@@ -1,6 +1,14 @@
 # Changelog
 
-## [Unreleased] — SSRF, doctor and config hardening
+## [Unreleased]
+- **Security:** `browser_click` and `browser_action` (click/check/select) now enforce human approval for high-risk actions instead of relying on the agent to call `task_propose_action` first. Risk is judged from the live element (text, aria-label, title, button value, link href, and the submitting form's action), not only the agent's description. With `task_id` the tool returns `status: "waiting_for_approval"` and an `approvalId`; without it the tool fails with `APPROVAL_REQUIRED`. Approved actions run via `task_approve_action`.
+- Risk keywords no longer treat "Sign in / Sign out / Sign on" as a legal agreement ("Sign up" and signing documents still need approval).
+- Approved `browser_click` now keeps `label`, `placeholder` and `exact` locator fields.
+- Added `tests/integration/approvalGate.test.ts` (7 tests).
+- Added official MCP Registry metadata: `server.json` and `"mcpName": "io.github.sivanesanbalu/vanjar"` in `package.json`. The first registry publish goes with the next npm release, since the registry checks `mcpName` in the published package.
+- This repository is now a Claude Code plugin and marketplace (`.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.mcp.json`): `/plugin marketplace add Sivanesanbalu/vanjar`, then `/plugin install vanjar@vanjar`.
+- Added [docs/DIRECTORY_LISTINGS.md](docs/DIRECTORY_LISTINGS.md) with publish steps and a draft Google Antigravity MCP Store listing request.
+- Added `tests/unit/listingMetadata.test.ts` to keep listing versions in sync with `package.json`.
 - **Security (SSRF):** IPv6 addresses are now parsed byte-by-byte, blocking NAT64 (`64:ff9b::/96`, `64:ff9b:1::/48`), 6to4 (`2002::/16`), Teredo, IPv4-compatible/mapped forms in any notation, multicast, site-local and documentation ranges. Added IPv4 TEST-NET and 6to4-relay ranges.
 - **Security (SSRF):** images, scripts and `fetch`/XHR requests now get the same DNS check as page loads (cached 30 s per host). Before, they only got a syntax check, so a page could load resources from hosts that resolve to private IPs.
 - **Security (DNS rebinding):** VANJAR now checks the IP address Chromium actually connected to (`response.serverAddr()`). A page served from a private IP is blanked, and `browser_open` fails with `PRIVATE_NETWORK_BLOCKED`.

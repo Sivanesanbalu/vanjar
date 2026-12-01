@@ -47,8 +47,8 @@ beforeAll(async () => {
               <option value="eng">Engineer</option>
               <option value="arch">Architect</option>
             </select>
-            <label><input id="agree-cb" type="checkbox" /> Agree</label>
-            <button id="apply-btn" onclick="document.getElementById('result').textContent = document.getElementById('search-box').value + ':' + document.getElementById('role-select').value + ':' + document.getElementById('agree-cb').checked">Apply</button>
+            <label><input id="agree-cb" type="checkbox" /> Remember choice</label>
+            <button id="apply-btn" onclick="document.getElementById('result').textContent = document.getElementById('search-box').value + ':' + document.getElementById('role-select').value + ':' + document.getElementById('agree-cb').checked">Run Search</button>
             <button id="disabled-btn" disabled>Disabled Action</button>
             <a id="next-link" href="/next">Go Next</a>
             <button id="set-storage" onclick="localStorage.setItem('who', window.location.search)">Store</button>
@@ -131,7 +131,7 @@ describe('Phase 2: Multi-session, Observe, Indexed Actions, Tasks', () => {
     const searchIdx = fullObs.elements.find((e) => e.accessibleName.includes('Search jobs'))!.index;
     const roleIdx = fullObs.elements.find((e) => e.kind === 'select')!.index;
     const cbIdx = fullObs.elements.find((e) => e.kind === 'checkbox')!.index;
-    const applyIdx = fullObs.elements.find((e) => e.accessibleName === 'Apply')!.index;
+    const applyIdx = fullObs.elements.find((e) => e.accessibleName === 'Run Search')!.index;
     const nextIdx = fullObs.elements.find((e) => e.accessibleName === 'Go Next')!.index;
 
     await actions.actByObservation({ action: 'fill', element_index: searchIdx, value: 'AI Engineer' });

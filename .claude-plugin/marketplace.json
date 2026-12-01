@@ -1,0 +1,12 @@
+{
+  "name": "vanjar",
+  "description": "Official VANJAR plugin marketplace",
+  "owner": { "name": "Sivanesanbalu", "url": "https://github.com/Sivanesanbalu" },
+  "plugins": [
+    {
+      "name": "vanjar",
+      "source": "./",
+      "description": "Local AI browser automation over MCP with verification and human approval."
+    }
+  ]
+}

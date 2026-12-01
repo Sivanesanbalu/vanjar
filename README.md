@@ -58,7 +58,18 @@ Or run directly with `npx`:
 npx -y @sivanesan90007/vanjar doctor
 ```
 
-### Option 2: Install from Source
+### Option 2: Claude Code plugin
+
+This repository is also a Claude Code plugin marketplace. Inside Claude Code:
+
+```
+/plugin marketplace add Sivanesanbalu/vanjar
+/plugin install vanjar@vanjar
+```
+
+The plugin starts VANJAR with `npx -y @sivanesan90007/vanjar@latest mcp`. You still need Chromium once: `npx playwright install chromium`.
+
+### Option 3: Install from Source
 
 ```bash
 git clone https://github.com/Sivanesanbalu/vanjar.git

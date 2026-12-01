@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "vanjar": {
+      "command": "npx",
+      "args": ["-y", "@sivanesan90007/vanjar@latest", "mcp"]
+    }
+  }
+}
