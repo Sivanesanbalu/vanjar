@@ -1,7 +1,11 @@
 import type { AppConfig } from '../config/env.js';
 import type { VanjarEventBus } from '../events/eventBus.js';
 import { maskIfSensitive, redactSecrets } from '../security/redaction.js';
-import { UrlPolicyError, validateNavigationUrl } from '../security/urlPolicy.js';
+import {
+  assertConnectedAddressAllowed,
+  UrlPolicyError,
+  validateNavigationUrl,
+} from '../security/urlPolicy.js';
 import { ActionHistory } from '../tasks/actionHistory.js';
 import {
   ApprovalInvalidStateError,
@@ -237,7 +241,8 @@ export class BrowserActions {
   }) {
     const validatedUrl = await validateNavigationUrl(
       params.url,
-      this.sessionManager.urlPolicyOptions
+      this.sessionManager.urlPolicyOptions,
+      this.sessionManager.dnsLookup
     );
 
     return this.executeTracked({
@@ -263,7 +268,23 @@ export class BrowserActions {
         });
 
         const finalUrl = page.url();
-        await validateNavigationUrl(finalUrl, this.sessionManager.urlPolicyOptions);
+        await validateNavigationUrl(
+          finalUrl,
+          this.sessionManager.urlPolicyOptions,
+          this.sessionManager.dnsLookup
+        );
+        const serverAddr = await response?.serverAddr().catch(() => null);
+        try {
+          assertConnectedAddressAllowed(
+            response?.url() ?? finalUrl,
+            serverAddr?.ipAddress,
+            this.sessionManager.urlPolicyOptions
+          );
+        } catch (err) {
+          await page.goto('about:blank').catch(() => {});
+          session.latestObservation = null;
+          throw err;
+        }
         session.latestObservation = null;
 
         const pageContent = await readPageContent(page, this.config.WEBPILOT_MAX_CONTENT_CHARS);
@@ -977,7 +998,11 @@ export class BrowserActions {
 
         const currentUrl = page.url();
         if (currentUrl !== 'about:blank') {
-          await validateNavigationUrl(currentUrl, this.sessionManager.urlPolicyOptions);
+          await validateNavigationUrl(
+            currentUrl,
+            this.sessionManager.urlPolicyOptions,
+            this.sessionManager.dnsLookup
+          );
         }
         session.latestObservation = null;
 

@@ -43,11 +43,12 @@ export async function runDoctor(
   });
 
   // 1. Node.js version
-  const major = Number(process.versions.node.split('.')[0]);
+  // node:sqlite (used for persistence) needs Node.js 22.5+, matching package.json engines.
+  const [major = 0, minor = 0] = process.versions.node.split('.').map(Number);
   checks.push({
     name: 'node_version',
-    ok: major >= 20,
-    detail: `Node.js ${process.version} (requires >=20.0.0)`,
+    ok: major > 22 || (major === 22 && minor >= 5),
+    detail: `Node.js ${process.version} (requires >=22.5.0)`,
   });
 
   // 2. Application directories
@@ -107,14 +108,21 @@ export async function runDoctor(
 
   // 5. Bridge port availability
   if (config.VANJAR_BRIDGE_ENABLED) {
-    const portFree = await checkPortAvailable(config.VANJAR_BRIDGE_PORT);
-    checks.push({
-      name: 'bridge_port',
-      ok: true,
-      detail: portFree
-        ? `127.0.0.1:${config.VANJAR_BRIDGE_PORT} available`
-        : `127.0.0.1:${config.VANJAR_BRIDGE_PORT} already in use (may be running VANJAR instance)`,
-    });
+    const port = config.VANJAR_BRIDGE_PORT;
+    const portFree = await checkPortAvailable(port);
+    if (portFree) {
+      checks.push({ name: 'bridge_port', ok: true, detail: `127.0.0.1:${port} available` });
+    } else {
+      // Busy is fine only when the occupant is a VANJAR bridge (e.g. started by an MCP client).
+      const occupant = await probeVanjarBridge(port);
+      checks.push({
+        name: 'bridge_port',
+        ok: occupant !== null,
+        detail: occupant
+          ? `127.0.0.1:${port} in use by a running VANJAR bridge (v${occupant})`
+          : `127.0.0.1:${port} is in use by another program. Stop it or set VANJAR_BRIDGE_PORT to a free port.`,
+      });
+    }
   }
 
   // 6. Chrome Extension dist manifest
@@ -674,4 +682,21 @@ function checkPortAvailable(port: number): Promise<boolean> {
       })
       .listen(port, '127.0.0.1');
   });
+}
+
+/**
+ * Returns the VANJAR version if a VANJAR bridge answers /health on the port,
+ * otherwise null.
+ */
+async function probeVanjarBridge(port: number): Promise<string | null> {
+  try {
+    const res = await fetch(`http://127.0.0.1:${port}/health`, {
+      signal: AbortSignal.timeout(1500),
+    });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { service?: string; version?: string };
+    return body.service === 'vanjar-bridge' ? String(body.version ?? 'unknown') : null;
+  } catch {
+    return null;
+  }
 }

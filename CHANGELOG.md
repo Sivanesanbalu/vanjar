@@ -9,6 +9,13 @@
 - This repository is now a Claude Code plugin and marketplace (`.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.mcp.json`): `/plugin marketplace add Sivanesanbalu/vanjar`, then `/plugin install vanjar@vanjar`.
 - Added [docs/DIRECTORY_LISTINGS.md](docs/DIRECTORY_LISTINGS.md) with publish steps and a draft Google Antigravity MCP Store listing request.
 - Added `tests/unit/listingMetadata.test.ts` to keep listing versions in sync with `package.json`.
+- **Security (SSRF):** IPv6 addresses are now parsed byte-by-byte, blocking NAT64 (`64:ff9b::/96`, `64:ff9b:1::/48`), 6to4 (`2002::/16`), Teredo, IPv4-compatible/mapped forms in any notation, multicast, site-local and documentation ranges. Added IPv4 TEST-NET and 6to4-relay ranges.
+- **Security (SSRF):** images, scripts and `fetch`/XHR requests now get the same DNS check as page loads (cached 30 s per host). Before, they only got a syntax check, so a page could load resources from hosts that resolve to private IPs.
+- **Security (DNS rebinding):** VANJAR now checks the IP address Chromium actually connected to (`response.serverAddr()`). A page served from a private IP is blanked, and `browser_open` fails with `PRIVATE_NETWORK_BLOCKED`.
+- `vanjar doctor`: requires Node.js 22.5+ (was 20), matching `engines`. `bridge_port` now passes only when the port is free or held by a running VANJAR bridge, and fails when another program holds it.
+- Config errors and the localhost-blocked message now name the `VANJAR_*` setting instead of the internal `WEBPILOT_*` key.
+- CI now runs the real-Chromium integration tests (`npm run test:integration`).
+- Added tests: `tests/unit/urlPolicyTransition.test.ts`, `tests/unit/doctorAndConfig.test.ts`, `tests/integration/dnsRebinding.test.ts`.
 
 ## [0.8.1] — Bug Fixes, Scoped npm Packaging & QA Hardening
 - Fixed `browser_type` selector resolution bug in `src/browser/actions.ts` where `params.text` was passed to `resolveLocator()`, causing `getByText` to shadow `selector` targets.
