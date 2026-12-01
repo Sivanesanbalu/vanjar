@@ -70,7 +70,7 @@ We tested VANJAR on a real LinkedIn Easy Apply application:
 
 > LinkedIn's User Agreement does not allow bots or automated activity. If you try this on your own account, keep it to a few applications, stay in control of every Submit, and understand the risk to your account.
 
-## 5. Good to know (honest limits, v0.8.2)
+## 5. Good to know (honest limits, v0.8.3)
 
 - Risky-click detection is keyword based, so some harmless buttons ("Apply filters") may also ask for approval.
 - `browser_extract` cannot yet read forms inside a shadow DOM (LinkedIn's apply form). `browser_observe` and screenshots still work.
