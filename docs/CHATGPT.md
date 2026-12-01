@@ -41,6 +41,6 @@ If ChatGPT sends requests from a web origin, set `VANJAR_HTTP_ALLOWED_ORIGINS` a
 1. Open ChatGPT **Settings → Connectors / Apps → Custom MCP** (where available on your plan).
 2. Enter your HTTPS endpoint URL: `https://<your-tunnel-domain>/mcp`.
 3. Select **Bearer Token** authentication and paste the token from `~/.vanjar/http-auth.json` (or your `VANJAR_HTTP_TOKEN`).
-4. Save and verify that VANJAR's 39 tools appear in the connector tool list.
+4. Save and verify that VANJAR's 40 tools appear in the connector tool list.
 
 > **Security Note:** Never expose VANJAR over plain HTTP on `0.0.0.0` without TLS and strong Bearer authentication, and keep `VANJAR_ALLOW_LOCALHOST=false` so remote prompts cannot pivot to your local network.

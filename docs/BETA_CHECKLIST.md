@@ -10,7 +10,7 @@
 2. **MCP Client Setup**
    - [ ] Run `vanjar setup --client <your-client>` (`antigravity`, `claude-desktop`, `claude-code`, `codex`, `cursor`, `chatgpt`, or `generic`)
    - [ ] Verify backup `.bak-*` was created if an existing config existed
-   - [ ] Restart/reload your AI client and confirm all **39 tools** are listed
+   - [ ] Restart/reload your AI client and confirm all **40 tools** are listed
 
 3. **Browser & Safety Smoke Test**
    - [ ] `session_create` → `browser_open` on a public HTTPS page (`https://www.wikipedia.org/`)

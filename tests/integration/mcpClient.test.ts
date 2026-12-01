@@ -48,7 +48,7 @@ afterAll(async () => {
 });
 
 describe('VANJAR MCP stdio server E2E', () => {
-  it('exposes all 39 Phase 1-6 browser automation tools', async () => {
+  it('exposes all 40 browser automation tools', async () => {
     const listed = await client.listTools();
     const names = listed.tools.map((t) => t.name).sort();
     expect(names).toEqual([
@@ -66,6 +66,7 @@ describe('VANJAR MCP stdio server E2E', () => {
       'browser_stop',
       'browser_switch_tab',
       'browser_type',
+      'browser_upload',
       'browser_verify',
       'browser_wait',
       'native_chrome_action',

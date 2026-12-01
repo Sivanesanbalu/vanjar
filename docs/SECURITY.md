@@ -17,7 +17,12 @@ VANJAR is designed for safe, local-first browser automation across any MCP clien
 - **Loopback Default & DNS Rebinding Protection:** Binds to `127.0.0.1` by default, rejects non-loopback `Host` headers when bound locally, and enforces `VANJAR_HTTP_ALLOWED_ORIGINS` on `Origin` headers.
 - **Bounded Payloads:** `POST /mcp` enforces a 1 MB body cap; no arbitrary filesystem endpoints are exposed.
 
-## 4. Human-in-the-Loop & Native Chrome Controls
+## 4. File Uploads (`browser_upload`)
+- Every upload requires explicit approval, showing the file names and the website, because it sends local data to a third party.
+- Files must resolve (after following symlinks) to a regular file inside `VANJAR_UPLOAD_DIRS` (default: `~/Downloads`, `~/Documents`, `~/Desktop`).
+- Hidden paths, secret folders (`.ssh`, `.aws`, `.gnupg`, keychains, `~/.vanjar`) and secret files (`.env`, private keys, `credentials`) are always refused; maximum 5 files, 20 MB each.
+
+## 5. Human-in-the-Loop & Native Chrome Controls
 - **Approval Engine:** Sensitive actions can be gated via `task_propose_action` / `task_approve_action` / `task_reject_action` with single-use, hash-bound approvals.
 - **Checkpoints:** Authentication, MFA, and CAPTCHAs pause via `task_checkpoint` for human takeover; VANJAR never bypasses anti-bot challenges.
 - **Extension Bridge:** `127.0.0.1`-only HTTP + SSE bridge with 256-bit Bearer token, single-use pairing code, and strict `chrome-extension://` origin validation.

@@ -23,6 +23,19 @@ const csvListFromEnv = z
       : []
   );
 
+// Like csvListFromEnv but keeps case: file paths are case-sensitive.
+const pathListFromEnv = z
+  .string()
+  .optional()
+  .transform((val) =>
+    val
+      ? val
+          .split(',')
+          .map((item) => item.trim())
+          .filter(Boolean)
+      : []
+  );
+
 const EnvSchema = z.object({
   WEBPILOT_HEADLESS: booleanFromEnv.transform((v) => v ?? true),
   WEBPILOT_USER_DATA_DIR: z
@@ -56,7 +69,15 @@ const EnvSchema = z.object({
     .int()
     .min(5000)
     .max(3600000)
-    .default(300000),
+    .default(3600000),
+  // Default per-task duration. Long enough for a human to answer questions
+  // or approve actions mid-task; a task can ask for less or more (up to the max).
+  VANJAR_DEFAULT_TASK_DURATION_MS: z.coerce
+    .number()
+    .int()
+    .min(5000)
+    .max(3600000)
+    .default(1800000),
   VANJAR_MAX_ACTIVE_TASKS: z.coerce.number().int().min(1).max(100).default(10),
   VANJAR_MAX_ACTIONS_PER_MINUTE: z.coerce.number().int().min(5).max(600).default(60),
   VANJAR_MAX_SESSIONS: z.coerce.number().int().min(1).max(50).default(5),
@@ -69,6 +90,8 @@ const EnvSchema = z.object({
     .optional()
     .transform((v) => (v && v.trim().length > 0 ? v.trim() : undefined)),
   VANJAR_BRIDGE_ALLOWED_ORIGINS: csvListFromEnv,
+  // Folders browser_upload may read from (comma-separated). Empty = Downloads, Documents, Desktop.
+  VANJAR_UPLOAD_DIRS: pathListFromEnv,
   // Phase 5 Persistence & Product Config
   VANJAR_HOME_DIR: z
     .string()

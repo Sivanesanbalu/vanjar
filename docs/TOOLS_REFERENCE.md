@@ -1,4 +1,4 @@
-# VANJAR MCP Tools Reference (39 Tools)
+# VANJAR MCP Tools Reference (40 Tools)
 
 ## Browser Core (13 Tools — Isolated Playwright)
 | Tool | Purpose | Key Parameters |
@@ -13,7 +13,8 @@
 | `browser_get_tabs` | List open tabs in session | `session_id?` |
 | `browser_switch_tab` | Switch active tab | `index?`, `urlContains?`, `titleContains?` |
 | `browser_extract` | Extract structured JSON fields | `fields: [{ name, selector, attribute?, multiple? }]` |
-| `browser_wait` | Bounded wait for selector, URL, or load state | `selector?`, `state?`, `urlContains?`, `loadState?`, `timeoutMs?` |
+| `browser_wait` | Bounded wait for selector, URL, or load state (`networkidle` on busy sites returns `networkIdle: false` once loaded) | `selector?`, `state?`, `urlContains?`, `loadState?`, `timeoutMs?` |
+| `browser_upload` | Attach local files to a file input or file picker. **Always requires approval**; files must be inside `VANJAR_UPLOAD_DIRS` (default Downloads, Documents, Desktop); hidden/secret files and files over 20 MB are refused. Does not submit the form | `file_paths`, `selector?`/`role?`/`name?`/`label?`/`text?`, `task_id`, `timeoutMs?` |
 | `browser_back` | Navigate back safely | `timeoutMs?` |
 | `browser_stop` | Immediately cancel active operation | `session_id?`, `task_id?` |
 

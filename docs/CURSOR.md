@@ -36,4 +36,4 @@ This creates/updates `.cursor/mcp.json` after backing up any existing config and
 
 1. Open **Cursor Settings → MCP**.
 2. Click **Refresh** (or restart Cursor).
-3. Confirm `vanjar` shows green status with 39 tools.
+3. Confirm `vanjar` shows green status with 40 tools.

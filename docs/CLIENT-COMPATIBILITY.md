@@ -1,6 +1,6 @@
 # VANJAR Client Compatibility Guide
 
-VANJAR exposes the same **39 browser automation tools** to any MCP-compatible client over **STDIO** or **Streamable HTTP**.
+VANJAR exposes the same **40 browser automation tools** to any MCP-compatible client over **STDIO** or **Streamable HTTP**.
 
 ## Supported Clients
 

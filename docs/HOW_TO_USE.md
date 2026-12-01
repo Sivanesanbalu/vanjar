@@ -70,12 +70,21 @@ We tested VANJAR on a real LinkedIn Easy Apply application:
 
 > LinkedIn's User Agreement does not allow bots or automated activity. If you try this on your own account, keep it to a few applications, stay in control of every Submit, and understand the risk to your account.
 
-## 5. Good to know (honest limits, v0.8.3)
+## 5. Uploading a file (for example your resume)
 
-- Risky-click detection is keyword based, so some harmless buttons ("Apply filters") may also ask for approval.
-- `browser_extract` cannot yet read forms inside a shadow DOM (LinkedIn's apply form). `browser_observe` and screenshots still work.
-- There is no file-upload tool yet; choose a resume already uploaded to the site.
-- A task's default time limit is 5 minutes, which is short when a human answers questions in the middle.
+`browser_upload` attaches local files to a page, and **always asks for your approval first**, showing the file names and the website.
+
+- Files must be inside your Downloads, Documents or Desktop folder (change with `VANJAR_UPLOAD_DIRS`).
+- Hidden and secret files (`.ssh`, `.env`, private keys) and files over 20 MB are refused.
+- It only attaches the file; the form is not submitted.
+
+> Use vanjar: create a task, then upload ~/Desktop/resume.pdf into the resume field.
+
+## 6. Good to know (honest limits)
+
+- Risky-click detection is keyword based. Common harmless buttons ("Apply filters", "Order history") no longer ask, but some others still may.
+- `browser_extract` needs a selector that matches the page; if it doesn't, the result lists the field under `notFound`. Use `browser_observe` first to see the real elements.
+- Tasks get 30 minutes by default (`maxDurationMinutes` on `task_create`, up to 60).
 - ChatGPT needs a public HTTPS server, so it is not supported yet.
 
 ## Help

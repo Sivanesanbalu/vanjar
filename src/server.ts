@@ -98,6 +98,7 @@ export function createVanjarServer(config: AppConfig): VanjarServerContext {
     {
       maxSteps: config.VANJAR_MAX_TASK_STEPS,
       maxDurationMs: config.VANJAR_MAX_TASK_DURATION_MS,
+      defaultDurationMs: config.VANJAR_DEFAULT_TASK_DURATION_MS,
       maxActiveTasks: config.VANJAR_MAX_ACTIVE_TASKS,
       maxActionsPerMinute: config.VANJAR_MAX_ACTIONS_PER_MINUTE,
       maxMemoryItems: config.VANJAR_MAX_TASK_MEMORY_ITEMS,

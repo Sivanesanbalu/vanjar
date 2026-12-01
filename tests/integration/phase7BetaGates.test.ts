@@ -48,7 +48,7 @@ describe('Phase 7 Beta Quality Gates: Demo, Diagnostics, Logs & MCP Compatibilit
     }
   });
 
-  it('passes MCP client compatibility handshake and schema validation for all 39 tools', async () => {
+  it('passes MCP client compatibility handshake and schema validation for all 40 tools', async () => {
     const transport = new StdioClientTransport({
       command: process.execPath,
       args: [path.resolve(process.cwd(), 'dist/index.js'), 'mcp'],
@@ -63,7 +63,7 @@ describe('Phase 7 Beta Quality Gates: Demo, Diagnostics, Logs & MCP Compatibilit
     await client.connect(transport);
 
     const listed = await client.listTools();
-    expect(listed.tools.length).toBe(39);
+    expect(listed.tools.length).toBe(40);
     for (const tool of listed.tools) {
       expect(tool.inputSchema.type).toBe('object');
     }
