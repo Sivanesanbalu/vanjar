@@ -12,6 +12,9 @@ import type { VanjarEventBus } from '../events/eventBus.js';
 import type { PersistedSessionRecord, SessionRepository } from '../storage/repositories.js';
 import {
   UrlPolicyError,
+  assertConnectedAddressAllowed,
+  createCachedLookup,
+  type DnsLookupFn,
   validateNavigationUrl,
   validateUrlSyntaxAndHost,
   type UrlPolicyOptions,
@@ -79,8 +82,19 @@ export class BrowserSessionManager {
     private readonly config: AppConfig,
     private readonly logger: Logger,
     private readonly eventBus?: VanjarEventBus,
-    private readonly sessionRepo?: SessionRepository
+    private readonly sessionRepo?: SessionRepository,
+    private readonly overrides?: {
+      /** Test hook: DNS lookup used by VANJAR's own URL checks. */
+      dnsLookup?: DnsLookupFn;
+      /** Test hook: extra Chromium flags (e.g. --host-resolver-rules). */
+      extraChromiumArgs?: string[];
+    }
   ) {}
+
+  /** DNS lookup used for URL policy checks (system DNS unless overridden in tests). */
+  get dnsLookup(): DnsLookupFn | undefined {
+    return this.overrides?.dnsLookup;
+  }
 
   get urlPolicyOptions(): UrlPolicyOptions {
     return {
@@ -291,6 +305,7 @@ export class BrowserSessionManager {
       args: [
         '--disable-blink-features=AutomationControlled',
         '--no-default-browser-check',
+        ...(this.overrides?.extraChromiumArgs ?? []),
       ],
     };
 
@@ -344,6 +359,32 @@ export class BrowserSessionManager {
     context: BrowserContext,
     sessionId: string
   ): Promise<void> {
+    // Subresources (images, scripts, fetch/XHR) get a DNS check too, cached
+    // briefly per host; documents always get a fresh lookup.
+    const cachedLookup = createCachedLookup(30_000, this.dnsLookup);
+
+    // DNS-rebinding defence: after the browser connects, check the IP it
+    // actually used. A frame served from a private IP is blanked.
+    context.on('response', (response) => {
+      void (async () => {
+        const request = response.request();
+        if (!request.isNavigationRequest()) return;
+        const url = response.url();
+        if (!url.startsWith('http:') && !url.startsWith('https:')) return;
+        const addr = await response.serverAddr().catch(() => null);
+        try {
+          assertConnectedAddressAllowed(url, addr?.ipAddress, this.urlPolicyOptions);
+        } catch (err) {
+          this.logger.warn('Blocked page served from private address (DNS rebinding?)', {
+            sessionId,
+            url,
+            reason: err instanceof Error ? err.message : String(err),
+          });
+          await response.frame().goto('about:blank').catch(() => {});
+        }
+      })();
+    });
+
     await context.route('**/*', async (route: Route) => {
       const request = route.request();
       const url = request.url();
@@ -364,7 +405,9 @@ export class BrowserSessionManager {
 
       try {
         if (resourceType === 'document') {
-          await validateNavigationUrl(url, this.urlPolicyOptions);
+          await validateNavigationUrl(url, this.urlPolicyOptions, this.dnsLookup);
+        } else if (url.startsWith('http:') || url.startsWith('https:')) {
+          await validateNavigationUrl(url, this.urlPolicyOptions, cachedLookup);
         } else {
           validateUrlSyntaxAndHost(url, this.urlPolicyOptions);
         }

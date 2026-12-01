@@ -139,8 +139,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
 
   const parsed = EnvSchema.safeParse(normalized);
   if (!parsed.success) {
+    // Report the setting name the user actually used: VANJAR_* unless only
+    // the legacy WEBPILOT_* name was set.
+    const displayName = (key: string): string => {
+      if (!key.startsWith('WEBPILOT_')) return key;
+      const vanjarKey = `VANJAR_${key.slice('WEBPILOT_'.length)}`;
+      return merged[key] !== undefined && merged[vanjarKey] === undefined ? key : vanjarKey;
+    };
     const issues = parsed.error.issues
-      .map((i) => `${i.path.join('.')}: ${i.message}`)
+      .map((i) => `${i.path.map((p) => displayName(String(p))).join('.')}: ${i.message}`)
       .join('; ');
     throw new Error(`Invalid VANJAR environment configuration: ${issues}`);
   }

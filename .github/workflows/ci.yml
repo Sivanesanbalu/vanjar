@@ -22,3 +22,5 @@ jobs:
       - run: npx tsc -p extension/tsconfig.json --noEmit
       - run: npm run package:release
       - run: npm run test:unit
+      # Real-Chromium tests: browser actions, sessions, SSRF/DNS rebinding, MCP over STDIO/HTTP.
+      - run: npm run test:integration
