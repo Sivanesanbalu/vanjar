@@ -42,6 +42,8 @@ VANJAR Local Engine (Node.js + TypeScript)
 
 ---
 
+> **New here?** Start with [How to use VANJAR](docs/HOW_TO_USE.md): install, connect your AI app, three test messages, and a real LinkedIn walkthrough with screenshots.
+
 ## Installation
 
 ### Option 1: Install from npm (Recommended)
