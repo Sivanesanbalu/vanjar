@@ -81,7 +81,11 @@ const HIGH_RISK_KEYWORDS: Array<{ pattern: RegExp; category: string }> = [
   { pattern: /\b(apply|application|submit\s+application)\b/i, category: 'job_application' },
   { pattern: /\b(delete|remove|erase|destroy|deactivate|close\s+account)\b/i, category: 'destructive' },
   { pattern: /\b(upload|attach\s+file)\b/i, category: 'file_upload' },
-  { pattern: /\b(agree|accept\s+terms|legal|consent|sign)\b/i, category: 'legal_agreement' },
+  {
+    // "sign" alone (signing a document, "sign up") is gated; "sign in/out/on" is routine login.
+    pattern: /\b(agree|accept\s+terms|legal|consent|sign(?![\s-]*(?:in|out|on)\b))\b/i,
+    category: 'legal_agreement',
+  },
   { pattern: /\b(password|security\s+settings|2fa|mfa|api\s*key)\b/i, category: 'account_security' },
 ];
 

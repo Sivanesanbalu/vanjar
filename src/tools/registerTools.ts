@@ -201,7 +201,7 @@ export function registerBrowserTools(deps: RegisterToolsDeps): void {
     {
       title: 'Act on Observed Element',
       description:
-        'Execute click, fill, type, select, check, uncheck, or scroll using a temporary element_index from the latest browser_observe call. Rejects stale or out-of-range indices.',
+        'Execute click, fill, type, select, check, uncheck, or scroll using a temporary element_index from the latest browser_observe call. Rejects stale or out-of-range indices. High-risk click/check/select (pay, delete, send, submit, ...) is not performed: with task_id it returns status "waiting_for_approval" and an approvalId for task_approve_action; without task_id it fails with APPROVAL_REQUIRED.',
       inputSchema: BrowserActionSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     },
@@ -219,7 +219,7 @@ export function registerBrowserTools(deps: RegisterToolsDeps): void {
     {
       title: 'Click Element',
       description:
-        'Click a visible element using a CSS/Playwright selector or accessible locator (role+name, label, placeholder, or text).',
+        'Click a visible element using a CSS/Playwright selector or accessible locator (role+name, label, placeholder, or text). Risk is judged from the element on the page. High-risk clicks (pay, delete, send, submit, ...) are not performed: with task_id it returns status "waiting_for_approval" and an approvalId for task_approve_action; without task_id it fails with APPROVAL_REQUIRED.',
       inputSchema: BrowserClickSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     },
