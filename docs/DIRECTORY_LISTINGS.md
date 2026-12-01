@@ -47,6 +47,9 @@ claude plugin validate ./ --strict
 
 The plugin's `.mcp.json` runs `npx -y @sivanesan90007/vanjar@latest mcp`, so users get the newest npm release. Bump `version` in `.claude-plugin/plugin.json` with each release: Claude Code pins installed users to that version until it changes.
 
+### Icon and "Unknown developer"
+Claude Code ignores `icon` at load time, so a plugin installed from GitHub shows a generic plug icon and "Unknown developer". Claude's plugin directory reads `icon`, `documentationUrl`, `supportUrl`, `privacyPolicyUrl` and `termsOfServiceUrl` from `plugin.json` when the plugin is submitted at claude.ai/directory/manage; both labels change only after that review. The icon may be captured only once, at first submission.
+
 ## 3. Google Antigravity MCP Store
 
 There is no documented submission form. Developers request listings on the Google AI developer forum (`discuss.ai.google.dev`) with a post titled `[MCP Store] ...`. Until it is listed, users can add VANJAR themselves: `vanjar setup --client antigravity`, or see [ANTIGRAVITY.md](ANTIGRAVITY.md).
