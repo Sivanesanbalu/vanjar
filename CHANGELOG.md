@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+- **Security:** `browser_click` and `browser_action` (click/check/select) now enforce human approval for high-risk actions instead of relying on the agent to call `task_propose_action` first. Risk is judged from the live element (text, aria-label, title, button value, link href, and the submitting form's action), not only the agent's description. With `task_id` the tool returns `status: "waiting_for_approval"` and an `approvalId`; without it the tool fails with `APPROVAL_REQUIRED`. Approved actions run via `task_approve_action`.
+- Risk keywords no longer treat "Sign in / Sign out / Sign on" as a legal agreement ("Sign up" and signing documents still need approval).
+- Approved `browser_click` now keeps `label`, `placeholder` and `exact` locator fields.
+- Added `tests/integration/approvalGate.test.ts` (7 tests).
+
 ## [0.8.1] — Bug Fixes, Scoped npm Packaging & QA Hardening
 - Fixed `browser_type` selector resolution bug in `src/browser/actions.ts` where `params.text` was passed to `resolveLocator()`, causing `getByText` to shadow `selector` targets.
 - Fixed Streamable HTTP `413 Payload Too Large` socket teardown in `src/transport/httpServer.ts` so oversized requests receive a clean `413` JSON response.

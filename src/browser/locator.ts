@@ -70,6 +70,55 @@ export function resolveLocator(page: Page, target: TargetDescriptor): {
  * Inspects the target DOM element to determine whether it is a password or
  * sensitive credential field so its value is never logged or echoed.
  */
+/**
+ * Reads what the page itself says an element does (visible text, aria-label,
+ * title, button value, link target, and the action of the form it submits),
+ * so risk classification does not depend on the agent's own description.
+ */
+export async function describeElementForRisk(locator: Locator): Promise<string> {
+  try {
+    const text = await locator.evaluate((el) => {
+      const node = el as Element & {
+        innerText?: string;
+        value?: string;
+        form?: { getAttribute(name: string): string | null } | null;
+      };
+      const tag = node.tagName.toLowerCase();
+      const type = (node.getAttribute('type') ?? '').toLowerCase();
+      const parts: Array<string | null | undefined> = [
+        node.getAttribute('aria-label'),
+        node.getAttribute('title'),
+        node.innerText ?? node.textContent,
+      ];
+      const labelledBy = node.getAttribute('aria-labelledby');
+      if (labelledBy) {
+        for (const id of labelledBy.split(/\s+/)) {
+          parts.push(node.ownerDocument.getElementById(id)?.textContent);
+        }
+      }
+      if (tag === 'input' && ['button', 'submit', 'reset', 'image'].includes(type)) {
+        parts.push(node.value, node.getAttribute('alt'));
+      }
+      if (tag === 'a') {
+        parts.push(node.getAttribute('href'));
+      }
+      const isSubmitControl =
+        (tag === 'button' && (type === '' || type === 'submit')) ||
+        (tag === 'input' && (type === 'submit' || type === 'image'));
+      if (isSubmitControl && node.form) {
+        parts.push(node.getAttribute('formaction') ?? node.form.getAttribute('action'));
+      }
+      return parts
+        .filter((p): p is string => typeof p === 'string' && p.trim().length > 0)
+        .map((p) => p.replace(/\s+/g, ' ').trim())
+        .join(' | ');
+    });
+    return text.slice(0, 500);
+  } catch {
+    return '';
+  }
+}
+
 export async function inspectElementSensitivity(locator: Locator): Promise<{
   isSensitive: boolean;
   tagName: string;
