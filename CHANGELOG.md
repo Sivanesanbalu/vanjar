@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.8.2] — Security Hardening & Directory Listings
 - **Security:** `browser_click` and `browser_action` (click/check/select) now enforce human approval for high-risk actions instead of relying on the agent to call `task_propose_action` first. Risk is judged from the live element (text, aria-label, title, button value, link href, and the submitting form's action), not only the agent's description. With `task_id` the tool returns `status: "waiting_for_approval"` and an `approvalId`; without it the tool fails with `APPROVAL_REQUIRED`. Approved actions run via `task_approve_action`.
 - Risk keywords no longer treat "Sign in / Sign out / Sign on" as a legal agreement ("Sign up" and signing documents still need approval).
 - Approved `browser_click` now keeps `label`, `placeholder` and `exact` locator fields.
