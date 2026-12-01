@@ -17,7 +17,9 @@ const mcp = readJson('.mcp.json');
 describe('directory listing metadata', () => {
   it('MCP Registry name matches package.json mcpName and uses the GitHub namespace', () => {
     expect(pkg.mcpName).toBe(server.name);
-    expect(server.name).toMatch(/^io\.github\.sivanesanbalu\//);
+    // The registry namespace is case-sensitive and must match the GitHub
+    // username exactly ("Sivanesanbalu"); lowercase was rejected with 403.
+    expect(server.name).toMatch(/^io\.github\.Sivanesanbalu\//);
   });
 
   it('server.json versions and npm identifier match package.json', () => {
