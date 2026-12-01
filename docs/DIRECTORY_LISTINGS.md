@@ -5,7 +5,7 @@ VANJAR is a **local** STDIO server that drives a browser on the user's machine. 
 
 | Directory | Status | Files |
 |---|---|---|
-| Official MCP Registry (`registry.modelcontextprotocol.io`) | Ready to publish after the next npm release | `server.json`, `mcpName` in `package.json` |
+| Official MCP Registry (`registry.modelcontextprotocol.io`) | Ready to publish once 0.8.2 is on npm | `server.json`, `mcpName` in `package.json` |
 | Claude Code plugin marketplace | Live from this repo once merged to `main` | `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.mcp.json` |
 | Google Antigravity MCP Store | Listing request drafted below | — |
 | Claude connector directory (claude.ai) | Not possible yet: remote servers only | needs hosted edition |
@@ -17,7 +17,7 @@ VANJAR is a **local** STDIO server that drives a browser on the user's machine. 
 
 The registry stores metadata only and points at the npm package. It verifies ownership by reading `mcpName` from the **published** npm package, so the npm version named in `server.json` must contain `"mcpName": "io.github.sivanesanbalu/vanjar"`.
 
-`@sivanesan90007/vanjar@0.8.1` was published before `mcpName` was added, so the first registry publish has to go with the next npm release.
+`@sivanesan90007/vanjar@0.8.1` was published before `mcpName` was added, so the first registry publish uses 0.8.2, the first npm release that contains it.
 
 Release steps:
 

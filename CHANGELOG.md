@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.8.2] — Security Hardening & Directory Listings
 - **Security:** `browser_click` and `browser_action` (click/check/select) now enforce human approval for high-risk actions instead of relying on the agent to call `task_propose_action` first. Risk is judged from the live element (text, aria-label, title, button value, link href, and the submitting form's action), not only the agent's description. With `task_id` the tool returns `status: "waiting_for_approval"` and an `approvalId`; without it the tool fails with `APPROVAL_REQUIRED`. Approved actions run via `task_approve_action`.
 - Risk keywords no longer treat "Sign in / Sign out / Sign on" as a legal agreement ("Sign up" and signing documents still need approval).
 - Approved `browser_click` now keeps `label`, `placeholder` and `exact` locator fields.
@@ -15,6 +15,7 @@
 - `vanjar doctor`: requires Node.js 22.5+ (was 20), matching `engines`. `bridge_port` now passes only when the port is free or held by a running VANJAR bridge, and fails when another program holds it.
 - Config errors and the localhost-blocked message now name the `VANJAR_*` setting instead of the internal `WEBPILOT_*` key.
 - CI now runs the real-Chromium integration tests (`npm run test:integration`).
+- Fixed a startup race: two VANJAR processes opening a fresh database at once (e.g. two MCP clients) could fail with `UNIQUE constraint failed: schema_migrations.version`. Migrations are now re-checked under the SQLite write lock. Integration tests now use their own temporary databases instead of `~/.vanjar`.
 - Added tests: `tests/unit/urlPolicyTransition.test.ts`, `tests/unit/doctorAndConfig.test.ts`, `tests/integration/dnsRebinding.test.ts`.
 
 ## [0.8.1] — Bug Fixes, Scoped npm Packaging & QA Hardening
