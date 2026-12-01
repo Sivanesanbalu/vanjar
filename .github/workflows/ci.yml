@@ -16,6 +16,8 @@ jobs:
           node-version: '22'
           cache: 'npm'
       - run: npm ci
+      # VANJAR needs Playwright Chromium; `vanjar setup` (tests/unit/cli.test.ts) fails its doctor check without it.
+      - run: npx playwright install --with-deps chromium
       - run: npm run typecheck
       - run: npx tsc -p extension/tsconfig.json --noEmit
       - run: npm run package:release
